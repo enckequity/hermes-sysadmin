@@ -12,8 +12,8 @@ source: In-box LocalAccounts (Get-LocalUser)
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         foreach ($u in @(Get-LocalUser | Where-Object { $_.SID.Value -like '*-501' })) {
             [pscustomobject]@{ name = "$($u.Name)"; enabled = [bool]$u.Enabled }

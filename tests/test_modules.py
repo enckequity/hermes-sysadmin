@@ -54,7 +54,7 @@ def test_install_preview_injects_lock(synthetic_lock, make_service, runner):
 
 
 def test_status_is_a_cached_read_that_injects_the_lock(synthetic_lock, make_service, runner):
-    status = {"root": "C:\\ProgramData\\HermesSysadmin\\Modules", "items": []}
+    status = {"root": "C:\\ProgramData\\Sysadmin\\Modules", "items": []}
     runner.responses["catalog_module_status"] = status
     svc = make_service()
     assert OPS["catalog_module_status"].tier == "R" and OPS["catalog_module_status"].params == ()
@@ -103,22 +103,22 @@ def _script(name):
 
 def test_module_root_is_protected_before_any_write():
     prelude, install = _script("_prelude"), _script("catalog_module_install")
-    assert "function Global:Assert-HermesModuleRoot" in prelude and "UnsafeModuleRoot:" in prelude
+    assert "function Global:Assert-SysadminModuleRoot" in prelude and "UnsafeModuleRoot:" in prelude
     assert "SetAccessRuleProtection($true, $false)" in prelude and "S-1-5-32-544" in prelude and "S-1-5-18" in prelude
     assert "Add-Type" not in prelude
-    create = install.index("Assert-HermesModuleRoot -Create")
+    create = install.index("Assert-SysadminModuleRoot -Create")
     for write in ("New-Item", "Invoke-WebRequest", "Copy-Item", "Move-Item", "Set-Content"):
         # the first write after the preview branch comes after the ACL gate
         assert install.index(write, install.index("LoadWithPartialName")) > create
-    assert install.index("Assert-HermesModuleRoot\n", create) > create
-    assert "Get-HermesModuleRootState" in _script("catalog_module_status") and "root_safe" in _script("catalog_module_status")
-    use = prelude[prelude.index("function Global:Use-HermesModule"):]
-    assert "Assert-HermesModuleRoot" in use and "-Create" not in use
+    assert install.index("Assert-SysadminModuleRoot\n", create) > create
+    assert "Get-SysadminModuleRootState" in _script("catalog_module_status") and "root_safe" in _script("catalog_module_status")
+    use = prelude[prelude.index("function Global:Use-SysadminModule"):]
+    assert "Assert-SysadminModuleRoot" in use and "-Create" not in use
 
 
 def test_verification_is_by_file_hash_and_safer_staging():
     prelude, install = _script("_prelude"), _script("catalog_module_install")
-    assert "Test-HermesModuleVerified" in _script("catalog_module_status") and "Test-HermesModuleVerified" in install
+    assert "Test-SysadminModuleVerified" in _script("catalog_module_status") and "Test-SysadminModuleVerified" in install
     assert "-Algorithm SHA256" in prelude and "files = $fileHashes" in install
     assert "-cne $m.package_hash" in install and ".part" in install and "$ProgressPreference = 'SilentlyContinue'" in install
     assert install.index("Copy-Item -LiteralPath $staged") < install.index("Get-FileHash -LiteralPath $work") < install.index("ExtractToDirectory($work")
@@ -127,15 +127,15 @@ def test_verification_is_by_file_hash_and_safer_staging():
 
 def test_parent_reparse_and_ownership_checks():
     prelude, status, install = _script("_prelude"), _script("catalog_module_status"), _script("catalog_module_install")
-    state = prelude[prelude.index("function Global:Get-HermesModuleRootState"):prelude.index("function Global:Assert-HermesModuleRoot")]
-    assert "foreach ($p in @($base, $root))" in state and "ReparsePoint" in state and "Test-HermesTrustedOwner" in state
+    state = prelude[prelude.index("function Global:Get-SysadminModuleRootState"):prelude.index("function Global:Assert-SysadminModuleRoot")]
+    assert "foreach ($p in @($base, $root))" in state and "ReparsePoint" in state and "Test-SysadminTrustedOwner" in state
     assert "'foreign'" in state and "'broad'" in state and "'missing'" in state
-    owner = prelude[prelude.index("function Global:Test-HermesTrustedOwner"):prelude.index("function Global:Get-HermesModuleRootState")]
+    owner = prelude[prelude.index("function Global:Test-SysadminTrustedOwner"):prelude.index("function Global:Get-SysadminModuleRootState")]
     assert "GetOwner([System.Security.Principal.SecurityIdentifier])" in owner and "S-1-5-32-544" in owner and "S-1-5-18" in owner
-    assert_ = prelude[prelude.index("function Global:Assert-HermesModuleRoot"):prelude.index("function Global:Get-HermesModuleRecord")]
-    assert "foreach ($dir in @($base, $root))" in assert_ and "ReparsePoint" in assert_ and "Test-HermesTrustedOwner $dir" in assert_
-    verified = prelude[prelude.index("function Global:Test-HermesModuleVerified"):prelude.index("function Global:Use-HermesModule")]
-    assert "foreach ($owned in @($recordFile, $dir))" in verified and "Test-HermesTrustedOwner $owned" in verified
+    assert_ = prelude[prelude.index("function Global:Assert-SysadminModuleRoot"):prelude.index("function Global:Get-SysadminModuleRecord")]
+    assert "foreach ($dir in @($base, $root))" in assert_ and "ReparsePoint" in assert_ and "Test-SysadminTrustedOwner $dir" in assert_
+    verified = prelude[prelude.index("function Global:Test-SysadminModuleVerified"):prelude.index("function Global:Use-SysadminModule")]
+    assert "foreach ($owned in @($recordFile, $dir))" in verified and "Test-SysadminTrustedOwner $owned" in verified
     assert "root_reason" in status and "$rootSafe = $null" in status and "-eq $true" in status
     assert "will be re-secured" in install and "fails the safety check" in install
     assert "will be re-secured" in install[install.index("'broad'"):install.index("'foreign'")]

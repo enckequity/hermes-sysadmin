@@ -14,9 +14,9 @@ params: []
 #>
 param([string[]]$Computers = @(), [string]$Ou, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -Script {
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -Script {
             [pscustomobject]@{ enabled = @(Get-NetFirewallRule -DisplayGroup 'Remote Desktop' | Where-Object { $_.Enabled -eq 'True' }).Count; total = @(Get-NetFirewallRule -DisplayGroup 'Remote Desktop').Count }
         }
         $cur = @{}; foreach ($r in $read.items) { $cur[$r['host']] = @{ enabled = $r['enabled']; total = $r['total'] } }
@@ -24,7 +24,7 @@ Invoke-Op {
                   changes = @($read.items | ForEach-Object { "$($_['host']): $($_['enabled']) of $($_['total']) rules enabled -> all enabled" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         $before = @(Get-NetFirewallRule -DisplayGroup 'Remote Desktop' | Where-Object { $_.Enabled -eq 'True' }).Count
         Enable-NetFirewallRule -DisplayGroup 'Remote Desktop'

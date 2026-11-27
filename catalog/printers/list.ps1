@@ -12,8 +12,8 @@ source: In-box Get-Printer and Get-PrinterPort
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         $ports = @{}
         foreach ($p in @(Get-PrinterPort)) { $ports["$($p.Name)"] = "$($p.PrinterHostAddress)" }

@@ -1,6 +1,6 @@
 param([Parameter(Mandatory)][string]$Identity)
 Invoke-Op {
-    $gpo = Get-HermesGpo $Identity
+    $gpo = Get-SysadminGpo $Identity
     $guid = '{' + $gpo.Id.ToString().ToUpper() + '}'
     $links = @()
     $containers = @(Get-ADObject -LDAPFilter "(gPLink=*$guid*)" -Properties gPLink)

@@ -15,7 +15,7 @@ params:
 param([int]$MaxLines = 20000)
 Invoke-Op {
     $dcs = @(Get-ADDomainController -Filter * | ForEach-Object { $_.HostName } | Where-Object { $_ })
-    $fan = Invoke-HermesCatalogFanout -Computers $dcs -ArgumentList @($MaxLines) -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers $dcs -ArgumentList @($MaxLines) -Script {
         param($max)
         $seen = @{}
         foreach ($f in @("$env:SystemRoot\debug\netlogon.bak", "$env:SystemRoot\debug\netlogon.log")) {

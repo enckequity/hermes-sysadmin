@@ -14,8 +14,8 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [int]$MinDaysUnused = 0)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($MinDaysUnused) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($MinDaysUnused) -Script {
         param($minDays)
         $clock = [Diagnostics.Stopwatch]::StartNew()
         $cutoff = (Get-Date).AddDays(-$minDays)

@@ -13,7 +13,7 @@ source: In-box registry (DNSClient policy EnableMulticast)
 #>
 param([string[]]$Computers = @(), [string]$Ou, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     $work = {
         param($apply)
         $ErrorActionPreference = 'Stop'
@@ -33,11 +33,11 @@ Invoke-Op {
         [pscustomobject]@{ before = $(if ($null -eq $before) { 'not set (on)' } else { "$before" }); after = $(if ($null -eq $after) { 'not set (on)' } else { "$after" }); result = $result }
     }
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($false) -Script $work
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($false) -Script $work
         $cur = @{}; foreach ($r in $read.items) { $cur[$r['host']] = $r['before'] }
         return @{ summary = "Turn off LLMNR on $($targets.Count) computer(s)"
                   changes = @($read.items | ForEach-Object { "$($_['host']): EnableMulticast $($_['before']) -> 0 ($($_['result']))" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($true) -Script $work
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($true) -Script $work
 }

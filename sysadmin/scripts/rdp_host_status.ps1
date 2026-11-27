@@ -4,9 +4,9 @@ param(
     [string]$ServerSearchBase
 )
 Invoke-Op {
-    $targets = @(Get-HermesTargets -Computers $Hosts -Ou $Ou -SearchBase $ServerSearchBase)
-    Assert-Hermes ($targets.Count -gt 0) 'No target computers found.'
-    $remote = Get-HermesFanout -Computers $targets -Script {
+    $targets = @(Get-SysadminTargets -Computers $Hosts -Ou $Ou -SearchBase $ServerSearchBase)
+    Assert-Sysadmin ($targets.Count -gt 0) 'No target computers found.'
+    $remote = Get-SysadminFanout -Computers $targets -Script {
         $ts = Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server'
         $tcp = Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp'
         # '@FirewallAPI.dll,-28752' is the locale-independent name of the "Remote Desktop" rule group.

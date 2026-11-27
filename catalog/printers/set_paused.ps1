@@ -18,9 +18,9 @@ param([string[]]$Computers = @(), [string]$Ou, [string]$Printer, [string]$Action
 Invoke-Op {
     if ($Printer -cnotmatch '\A[^\\/:*?"<>|\x00-\x1f]{1,256}\z') { throw 'InvalidArguments: Printer must be a printer name (no \ / : * ? " < > | characters, up to 256 characters)' }
     if (@('Pause', 'Resume') -cnotcontains $Action) { throw 'InvalidArguments: Action must be Pause or Resume' }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Printer) -Script {
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Printer) -Script {
             param($name)
             $ErrorActionPreference = 'Stop'
             $p = @(Get-Printer | Where-Object { $_.Name -ceq $name })
@@ -33,7 +33,7 @@ Invoke-Op {
                   changes = @($read.items | ForEach-Object { "$($_['host']): $verb '$Printer' (now $($_['before']), $($_['jobs']) queued job(s))" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable or printer missing ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Printer, $Action) -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Printer, $Action) -Script {
         param($name, $act)
         $ErrorActionPreference = 'Stop'
         $p = @(Get-Printer | Where-Object { $_.Name -ceq $name })

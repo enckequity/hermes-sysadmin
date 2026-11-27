@@ -29,8 +29,8 @@ Invoke-Op {
             if (@($names | Where-Object { $_ -ieq $Server }).Count -gt 0) { $isDc = $true; break }
         }
     }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Name, $Type, "$Server", $isDc) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Name, $Type, "$Server", $isDc) -Script {
         param($n, $t, $srv, $srvIsDc)
         $ErrorActionPreference = 'Stop'
         $splat = @{ Name = $n; Type = $t; QuickTimeout = $true }

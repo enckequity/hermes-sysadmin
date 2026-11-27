@@ -6,7 +6,7 @@ param(
     [switch]$Preview
 )
 Invoke-Op {
-    $gpo = Get-HermesGpo $Identity
+    $gpo = Get-SysadminGpo $Identity
     $enabledArg = if ($Enabled) { 'Yes' } else { 'No' }
     $enforcedArg = if ($Enforced) { 'Yes' } else { 'No' }
     if ($Preview) {

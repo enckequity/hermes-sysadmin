@@ -11,12 +11,12 @@ $ErrorActionPreference = 'Stop'
 # WinRM transport: explicit credential for second-hop work (Invoke-Command to member servers). NTLM cannot
 # delegate the WinRM logon, so fan-out must pass credentials explicitly.
 # Local transport: no credential is passed. The PowerShell process identity (the Hermes user, or the run-as
-# account's network logon) authenticates every hop, so $Global:HermesCred stays $null.
+# account's network logon) authenticates every hop, so $Global:SysadminCred stays $null.
 if ($User -and $Pass) {
-    $Global:HermesCred = New-Object System.Management.Automation.PSCredential -ArgumentList $User, (ConvertTo-SecureString -String $Pass -AsPlainText -Force)
-    $Global:PSDefaultParameterValues['Invoke-Command:Credential'] = $Global:HermesCred
+    $Global:SysadminCred = New-Object System.Management.Automation.PSCredential -ArgumentList $User, (ConvertTo-SecureString -String $Pass -AsPlainText -Force)
+    $Global:PSDefaultParameterValues['Invoke-Command:Credential'] = $Global:SysadminCred
     # AD cmdlets that talk to another DC (-Server / -Target) also need explicit credentials.
-    $Global:PSDefaultParameterValues['*-AD*:Credential'] = $Global:HermesCred
+    $Global:PSDefaultParameterValues['*-AD*:Credential'] = $Global:SysadminCred
 }
 # Do not leave the plaintext password/user lingering in the session's global scope.
 Remove-Variable -Name Pass, User -ErrorAction SilentlyContinue
@@ -27,30 +27,30 @@ foreach ($m in 'ActiveDirectory', 'GroupPolicy') {
 
 # DC locality. Over WinRM the session runs ON a domain controller; over the local transport it runs on the
 # Hermes machine. Anything that reads DC-local state (event logs, SYSVOL paths, services, GPO backup folder,
-# DNS server) goes through Get-HermesDc / Invoke-HermesOnDc / Get-HermesDcTarget / Get-HermesSysvolPath.
-$Global:HermesIsDc = $false
-try { $Global:HermesIsDc = ((Get-CimInstance Win32_ComputerSystem).DomainRole -ge 4) } catch { $Global:HermesIsDc = $false }
-$Global:HermesDc = $null
-if ($Global:HermesIsDc) {
-    $Global:HermesLocalDc = [System.Net.Dns]::GetHostEntry($env:COMPUTERNAME).HostName
-    $Global:HermesDc = $Global:HermesLocalDc
+# DNS server) goes through Get-SysadminDc / Invoke-SysadminOnDc / Get-SysadminDcTarget / Get-SysadminSysvolPath.
+$Global:SysadminIsDc = $false
+try { $Global:SysadminIsDc = ((Get-CimInstance Win32_ComputerSystem).DomainRole -ge 4) } catch { $Global:SysadminIsDc = $false }
+$Global:SysadminDc = $null
+if ($Global:SysadminIsDc) {
+    $Global:SysadminLocalDc = [System.Net.Dns]::GetHostEntry($env:COMPUTERNAME).HostName
+    $Global:SysadminDc = $Global:SysadminLocalDc
 }
 # GroupPolicy cmdlets have no -Credential. Pin them to one DC in both transports: THIS domain controller when
-# the session runs on one (AD and SYSVOL stay local, no second hop), else Get-HermesDc (resolved on first use).
+# the session runs on one (AD and SYSVOL stay local, no second hop), else Get-SysadminDc (resolved on first use).
 # Off a DC, AD cmdlets are pinned to the same DC too, so a write and the next read (and GPO links written by
 # GP cmdlets) see the same replica, as they do on the jump host. An explicit -Server always wins, and a
 # default is skipped for cmdlets or parameter sets without -Server.
-if ($Global:HermesIsDc) {
-    $Global:PSDefaultParameterValues['*-GP*:Server'] = $Global:HermesLocalDc
+if ($Global:SysadminIsDc) {
+    $Global:PSDefaultParameterValues['*-GP*:Server'] = $Global:SysadminLocalDc
 } else {
-    $Global:PSDefaultParameterValues['*-GP*:Server'] = { Get-HermesDc }
-    $Global:PSDefaultParameterValues['*-AD*:Server'] = { Get-HermesDc }
+    $Global:PSDefaultParameterValues['*-GP*:Server'] = { Get-SysadminDc }
+    $Global:PSDefaultParameterValues['*-AD*:Server'] = { Get-SysadminDc }
 }
 
-function Global:Get-HermesDc {
+function Global:Get-SysadminDc {
     # FQDN of the DC that DC-local work targets: this machine when the session runs on a DC; otherwise the PDC
     # emulator found by the DC locator (GPMC's default target too), then any DC with ADWS. Cached per session.
-    if ($Global:HermesDc) { return $Global:HermesDc }
+    if ($Global:SysadminDc) { return $Global:SysadminDc }
     $dc = $null
     # Discovery must not trigger the lazy *-AD*:Server default (which calls this function).
     $wasDisabled = $Global:PSDefaultParameterValues['Disabled']
@@ -67,34 +67,34 @@ function Global:Get-HermesDc {
         if ($null -eq $wasDisabled) { $Global:PSDefaultParameterValues.Remove('Disabled') } else { $Global:PSDefaultParameterValues['Disabled'] = $wasDisabled }
     }
     if (-not $dc) { throw 'Cannot find a domain controller for this domain (the DC locator returned nothing).' }
-    $Global:HermesDc = $dc
+    $Global:SysadminDc = $dc
     return $dc
 }
 
-function Global:Invoke-HermesOnDc {
-    # Run DC-local work on the DC: inline when the session runs on a DC (WinRM jump host), else on Get-HermesDc
+function Global:Invoke-SysadminOnDc {
+    # Run DC-local work on the DC: inline when the session runs on a DC (WinRM jump host), else on Get-SysadminDc
     # over WinRM (local transport: a single hop, authenticated as the process identity).
     # Emit [pscustomobject]/hashtable values: the remote path returns deserialized objects.
     param(
         [Parameter(Mandatory)][scriptblock]$Script,
         [object[]]$ArgumentList = @()
     )
-    if ($Global:HermesIsDc) { return (& $Script @ArgumentList) }
-    return (Invoke-Command -ComputerName (Get-HermesDc) -ScriptBlock $Script -ArgumentList $ArgumentList -ErrorAction Stop)
+    if ($Global:SysadminIsDc) { return (& $Script @ArgumentList) }
+    return (Invoke-Command -ComputerName (Get-SysadminDc) -ScriptBlock $Script -ArgumentList $ArgumentList -ErrorAction Stop)
 }
 
-function Global:Get-HermesDcTarget {
+function Global:Get-SysadminDcTarget {
     # Splat for RSAT cmdlets that name a server (DnsServer -ComputerName): empty on a DC, else the DC.
     param([string]$Parameter = 'ComputerName')
-    if ($Global:HermesIsDc) { return @{} }
-    return @{ $Parameter = (Get-HermesDc) }
+    if ($Global:SysadminIsDc) { return @{} }
+    return @{ $Parameter = (Get-SysadminDc) }
 }
 
-function Global:Get-HermesSysvolPath {
+function Global:Get-SysadminSysvolPath {
     # The domain SYSVOL subfolder (Policies or scripts): the local copy on a DC, else \\<dc>\SYSVOL\<domain>\...
     param([Parameter(Mandatory)][ValidateSet('Policies', 'scripts')][string]$Child)
     $dns = (Get-ADDomain).DNSRoot
-    if (-not $Global:HermesIsDc) { return "\\$(Get-HermesDc)\SYSVOL\$dns\$Child" }
+    if (-not $Global:SysadminIsDc) { return "\\$(Get-SysadminDc)\SYSVOL\$dns\$Child" }
     $p = Join-Path $env:SystemRoot "SYSVOL\domain\$Child"
     if (-not (Test-Path -LiteralPath $p)) {
         $sv = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters' -ErrorAction Stop).SysVol
@@ -118,10 +118,10 @@ function Global:Get-ParentDn {
     return $null
 }
 
-function Global:New-HermesPassword {
+function Global:New-SysadminPassword {
     # Cryptographically random password guaranteed to contain upper, lower, digit and symbol.
     param([int]$Length = 20)
-    if ($Length -lt 4) { throw 'New-HermesPassword: Length must be at least 4.' }
+    if ($Length -lt 4) { throw 'New-SysadminPassword: Length must be at least 4.' }
     $sets = @('ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '!#%+=?@-')
     $all = -join $sets
     $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
@@ -150,7 +150,7 @@ function Global:New-HermesPassword {
     }
 }
 
-function Global:ConvertTo-HermesSecure {
+function Global:ConvertTo-SysadminSecure {
     param([Parameter(Mandatory)][string]$Plain)
     return (ConvertTo-SecureString -String $Plain -AsPlainText -Force)
 }
@@ -161,7 +161,7 @@ function Global:ConvertTo-LdapValue {
     return ($Value -replace '\\', '\5c' -replace '\*', '\2a' -replace '\(', '\28' -replace '\)', '\29' -replace "`0", '\00')
 }
 
-function Global:Get-HermesGpo {
+function Global:Get-SysadminGpo {
     # Resolve a GPO by GUID (with or without braces) or by display name.
     param([Parameter(Mandatory)][string]$Identity)
     if ($Identity -match '^\{?[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}\}?$') { return Get-GPO -Guid $Identity.Trim('{}') }
@@ -176,13 +176,13 @@ function Global:Get-XmlText {
     return "$Node"
 }
 
-function Global:Assert-Hermes {
+function Global:Assert-Sysadmin {
     # Script-side validation that maps to InvalidArguments.
     param([bool]$Condition, [string]$Message)
     if (-not $Condition) { Write-Error -Message $Message -Category InvalidArgument -ErrorAction Stop }
 }
 
-function Global:Resolve-HermesMember {
+function Global:Resolve-SysadminMember {
     # Resolve a group-member identity to exactly ONE object, the same way the membership cmdlets
     # will (DN, GUID, SID, sAMAccountName or UPN; never a display name), so the object checked is
     # the object changed.
@@ -202,7 +202,7 @@ function Global:Resolve-HermesMember {
     $found[0]
 }
 
-function Global:Assert-HermesNotProtected {
+function Global:Assert-SysadminNotProtected {
     # Refuse to touch built-in/critical AD objects, judged on the RESOLVED object (not its name).
     # -AsMember: the object is only being added to / removed from a group, so built-in GROUPS
     # (critical system objects such as Domain Users) may be nested; protected accounts and DCs may not.
@@ -224,7 +224,7 @@ function Global:Iso {
     try { return ([datetime]$Value).ToUniversalTime().ToString('o') } catch { return "$Value" }
 }
 
-function Global:Get-HermesErrorType {
+function Global:Get-SysadminErrorType {
     param($Err)
     $name = $Err.Exception.GetType().Name
     $cat = "$($Err.CategoryInfo.Category)"
@@ -247,12 +247,12 @@ function Global:Invoke-Op {
     } catch {
         $e = $_
         # The DC this session pinned to stopped answering: forget it so the next call rediscovers one (the
-        # *-AD*/*-GP*:Server pins are lazy and follow Get-HermesDc). On a DC the session's own DC is kept.
-        if (-not $Global:HermesIsDc -and "$($e.Exception.Message)" -match 'Unable to contact the server|server is not operational') {
-            $Global:HermesDc = $null
+        # *-AD*/*-GP*:Server pins are lazy and follow Get-SysadminDc). On a DC the session's own DC is kept.
+        if (-not $Global:SysadminIsDc -and "$($e.Exception.Message)" -match 'Unable to contact the server|server is not operational') {
+            $Global:SysadminDc = $null
         }
         $err = @{
-            type     = (Get-HermesErrorType $e)
+            type     = (Get-SysadminErrorType $e)
             message  = "$($e.Exception.Message)"
             category = "$($e.CategoryInfo.Category)"
             target   = "$($e.TargetObject)"
@@ -261,7 +261,7 @@ function Global:Invoke-Op {
     }
 }
 
-function Global:Get-HermesFanout {
+function Global:Get-SysadminFanout {
     # Runs $Script on each computer with the explicit credential.
     # The remote scriptblock MUST emit [pscustomobject]@{...} values.
     param(
@@ -286,7 +286,7 @@ function Global:Get-HermesFanout {
     return @{ results = $results; errors = $failed }
 }
 
-function Global:Get-HermesTargets {
+function Global:Get-SysadminTargets {
     param(
         [string[]]$Computers = @(),
         [string]$Ou,
@@ -312,19 +312,19 @@ function Global:Get-HermesTargets {
     return @($t | Sort-Object -Unique | Select-Object -First 200)
 }
 
-function Global:Invoke-HermesOne {
+function Global:Invoke-SysadminOne {
     param(
         [Parameter(Mandatory)][string]$Computer,
         [Parameter(Mandatory)][scriptblock]$Script,
         [object[]]$ArgumentList = @()
     )
-    $r = Get-HermesFanout -Computers @($Computer) -Script $Script -ArgumentList $ArgumentList
+    $r = Get-SysadminFanout -Computers @($Computer) -Script $Script -ArgumentList $ArgumentList
     if ($r.errors.Count -gt 0) { throw "$($r.errors[0].host): $($r.errors[0].message)" }
     if ($r.results.Count -eq 0) { throw "$Computer returned no result." }
     return $r.results[0]
 }
 
-function Global:Invoke-HermesCatalogFanout {
+function Global:Invoke-SysadminCatalogFanout {
     # Runs $Script on each computer; every object a host emits becomes one row with 'host' added.
     param(
         [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$Computers,
@@ -351,17 +351,17 @@ function Global:Invoke-HermesCatalogFanout {
     return @{ items = $items; errors = $failed; summary = @{ hosts = $Computers.Count; ok = $okHosts; failed = $failed.Count } }
 }
 
-function Global:Test-HermesTrustedOwner {
+function Global:Test-SysadminTrustedOwner {
     # True when the owner of $Path is Administrators or SYSTEM, compared by SID.
     param([Parameter(Mandatory)][string]$Path)
     $o = (Get-Acl -LiteralPath $Path).GetOwner([System.Security.Principal.SecurityIdentifier])
     return ($null -ne $o -and @('S-1-5-32-544', 'S-1-5-18') -contains $o.Value)
 }
 
-function Global:Get-HermesModuleRootState {
-    # Inspect HermesSysadmin and HermesSysadmin\Modules. state: ok | missing | broad (admin-owned, but an ACE
+function Global:Get-SysadminModuleRootState {
+    # Inspect Sysadmin and Sysadmin\Modules. state: ok | missing | broad (admin-owned, but an ACE
     # grants write to someone else; fixable) | foreign (foreign owner or a reparse point; never trusted).
-    $base = Join-Path $env:ProgramData 'HermesSysadmin'
+    $base = Join-Path $env:ProgramData 'Sysadmin'
     $root = Join-Path $base 'Modules'
     $trusted = @('S-1-5-32-544', 'S-1-5-18')
     $writeMask = 0x500D0156  # write, append, create, delete, change-permissions, take-ownership, generic write/all
@@ -372,7 +372,7 @@ function Global:Get-HermesModuleRootState {
         if (((Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
             return @{ state = 'foreign'; reason = "$p is a reparse point (junction or symlink)." }
         }
-        if (-not (Test-HermesTrustedOwner $p)) {
+        if (-not (Test-SysadminTrustedOwner $p)) {
             return @{ state = 'foreign'; reason = "$p is not owned by Administrators or SYSTEM." }
         }
         foreach ($ace in @((Get-Acl -LiteralPath $p).GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]))) {
@@ -385,14 +385,14 @@ function Global:Get-HermesModuleRootState {
     return @{ state = 'ok'; reason = '' }
 }
 
-function Global:Assert-HermesModuleRoot {
+function Global:Assert-SysadminModuleRoot {
     # The pinned-module folder is code that runs as the admin account, so only SYSTEM and Administrators
     # may own or write to it OR to its parent (whoever can delete-child in the parent can swap Modules for a
     # junction). -Create makes both folders with a protected administrators-only ACL; an existing folder is
     # re-ACLed only when an administrator already owns it and it is not a reparse point. Without -Create this
     # only checks.
     param([switch]$Create)
-    $base = Join-Path $env:ProgramData 'HermesSysadmin'
+    $base = Join-Path $env:ProgramData 'Sysadmin'
     $root = Join-Path $base 'Modules'
     $admins = New-Object System.Security.Principal.SecurityIdentifier 'S-1-5-32-544'
     $system = New-Object System.Security.Principal.SecurityIdentifier 'S-1-5-18'
@@ -400,7 +400,7 @@ function Global:Assert-HermesModuleRoot {
         foreach ($dir in @($base, $root)) {
             if (Test-Path -LiteralPath $dir) {
                 if (((Get-Item -LiteralPath $dir -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw "UnsafeModuleRoot: $dir is a reparse point (junction or symlink)." }
-                if (-not (Test-HermesTrustedOwner $dir)) { throw "UnsafeModuleRoot: $dir exists but is not owned by Administrators or SYSTEM; remove it or take ownership as an administrator." }
+                if (-not (Test-SysadminTrustedOwner $dir)) { throw "UnsafeModuleRoot: $dir exists but is not owned by Administrators or SYSTEM; remove it or take ownership as an administrator." }
             } else {
                 New-Item -ItemType Directory -Path $dir -Force | Out-Null
             }
@@ -415,13 +415,13 @@ function Global:Assert-HermesModuleRoot {
             Set-Acl -LiteralPath $dir -AclObject $acl
         }
     }
-    $st = Get-HermesModuleRootState
+    $st = Get-SysadminModuleRootState
     if ($st.state -ne 'ok') { throw "UnsafeModuleRoot: $($st.reason)" }
 }
 
-function Global:Get-HermesModuleRecord {
+function Global:Get-SysadminModuleRecord {
     # installed.json -> @{ Name = @{ version; package_hash; installed_utc; files = @{ relpath = sha256 } } }
-    $file = Join-Path (Join-Path $env:ProgramData 'HermesSysadmin\Modules') 'installed.json'
+    $file = Join-Path (Join-Path $env:ProgramData 'Sysadmin\Modules') 'installed.json'
     $out = @{}
     if (-not (Test-Path -LiteralPath $file)) { return $out }
     try {
@@ -435,7 +435,7 @@ function Global:Get-HermesModuleRecord {
     return $out
 }
 
-function Global:Get-HermesFileHashMap {
+function Global:Get-SysadminFileHashMap {
     # relative path -> SHA256 for every file under $Dir
     param([Parameter(Mandatory)][string]$Dir)
     $base = (Resolve-Path -LiteralPath $Dir).ProviderPath.TrimEnd('\')
@@ -446,19 +446,19 @@ function Global:Get-HermesFileHashMap {
     return $map
 }
 
-function Global:Test-HermesModuleVerified {
+function Global:Test-SysadminModuleVerified {
     # True only when the root is safe, installed.json and the module folder are admin-owned, installed.json records this exact version and package hash, and the
     # files on disk are exactly the files (and SHA256 hashes) recorded at install time.
     param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$Version, [Parameter(Mandatory)][string]$PackageHash)
-    try { Assert-HermesModuleRoot } catch { return $false }
-    $dir = Join-Path (Join-Path $env:ProgramData 'HermesSysadmin\Modules') (Join-Path $Name $Version)
+    try { Assert-SysadminModuleRoot } catch { return $false }
+    $dir = Join-Path (Join-Path $env:ProgramData 'Sysadmin\Modules') (Join-Path $Name $Version)
     if (-not (Test-Path -LiteralPath $dir)) { return $false }
-    $recordFile = Join-Path (Join-Path $env:ProgramData 'HermesSysadmin\Modules') 'installed.json'
+    $recordFile = Join-Path (Join-Path $env:ProgramData 'Sysadmin\Modules') 'installed.json'
     if (-not (Test-Path -LiteralPath $recordFile)) { return $false }
-    foreach ($owned in @($recordFile, $dir)) { if (-not (Test-HermesTrustedOwner $owned)) { return $false } }
-    $rec = (Get-HermesModuleRecord)[$Name]
+    foreach ($owned in @($recordFile, $dir)) { if (-not (Test-SysadminTrustedOwner $owned)) { return $false } }
+    $rec = (Get-SysadminModuleRecord)[$Name]
     if ($null -eq $rec -or $rec.version -ne $Version -or $rec.package_hash -cne $PackageHash -or $rec.files.Count -eq 0) { return $false }
-    $actual = Get-HermesFileHashMap -Dir $dir
+    $actual = Get-SysadminFileHashMap -Dir $dir
     if ($actual.Count -ne $rec.files.Count) { return $false }
     foreach ($k in $rec.files.Keys) {
         if (-not $actual.ContainsKey($k) -or $actual[$k] -ne $rec.files[$k]) { return $false }
@@ -466,11 +466,11 @@ function Global:Test-HermesModuleVerified {
     return $true
 }
 
-function Global:Use-HermesModule {
+function Global:Use-SysadminModule {
     # Import a pinned Gallery module from the plugin-owned folder (Task 4 installs it there).
     param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$Version)
-    $root = 'C:\ProgramData\HermesSysadmin\Modules'
-    if (Test-Path -LiteralPath $root) { Assert-HermesModuleRoot }
+    $root = 'C:\ProgramData\Sysadmin\Modules'
+    if (Test-Path -LiteralPath $root) { Assert-SysadminModuleRoot }
     if (-not (Test-Path (Join-Path $root "$Name\$Version"))) {
         throw "NotInstalled: $Name $Version is not installed on the jump host. Install it with catalog_module_install (name: $Name)."
     }

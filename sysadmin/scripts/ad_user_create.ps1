@@ -21,19 +21,19 @@ Invoke-Op {
         if (-not $Path) { $Path = Get-ParentDn $tpl.DistinguishedName }
         if (-not $Department) { $Department = $tpl.Department }
     }
-    Assert-Hermes ([bool]$Path) 'Give an OU (ou) or a template user to copy the OU from.'
+    Assert-Sysadmin ([bool]$Path) 'Give an OU (ou) or a template user to copy the OU from.'
     $domain = Get-ADDomain
     if (-not $DisplayName) { $DisplayName = (@($GivenName, $Surname) | Where-Object { $_ }) -join ' ' }
     if (-not $DisplayName) { $DisplayName = $Sam }
     $generated = -not $Password
-    if ($generated) { $Password = New-HermesPassword }
+    if ($generated) { $Password = New-SysadminPassword }
     $splat = @{
         Name                  = $DisplayName
         SamAccountName        = $Sam
         UserPrincipalName     = "$Sam@$($domain.DNSRoot)"
         DisplayName           = $DisplayName
         Path                  = $Path
-        AccountPassword       = (ConvertTo-HermesSecure $Password)
+        AccountPassword       = (ConvertTo-SysadminSecure $Password)
         Enabled               = $Enabled
         ChangePasswordAtLogon = $MustChange
         PassThru              = $true
@@ -68,6 +68,6 @@ Invoke-Op {
         groups_failed   = $failed
         password_source = $(if ($generated) { 'generated' } else { 'provided' })
     }
-    if ($generated) { $out.password = $Password }
+    # A generated password is never returned: it would land in model context and transcripts.
     $out
 }

@@ -3,7 +3,7 @@ Invoke-Op {
     $dcs = @(Get-ADDomainController -Filter * | Sort-Object Name)
     $pdc = "$((Get-ADDomain).PDCEmulator)"
     $refUtc = [datetime]::UtcNow
-    $remote = Get-HermesFanout -Computers @($dcs | ForEach-Object { $_.HostName }) -Script {
+    $remote = Get-SysadminFanout -Computers @($dcs | ForEach-Object { $_.HostName }) -Script {
         $svc = @{}
         foreach ($n in 'NTDS', 'DNS', 'Netlogon', 'KDC', 'W32Time') {
             $s = Get-Service -Name $n -ErrorAction SilentlyContinue

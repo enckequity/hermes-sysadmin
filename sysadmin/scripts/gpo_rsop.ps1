@@ -3,7 +3,7 @@ param(
     [string]$User
 )
 Invoke-Op {
-    $remote = Get-HermesFanout -Computers @($Computer) -ArgumentList @($User) -Script {
+    $remote = Get-SysadminFanout -Computers @($Computer) -ArgumentList @($User) -Script {
         param($U)
         $path = Join-Path $env:TEMP ('hermes-rsop-' + [guid]::NewGuid().ToString() + '.xml')
         $gpArgs = @('/x', $path, '/f')

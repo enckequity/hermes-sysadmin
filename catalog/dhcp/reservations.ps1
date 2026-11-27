@@ -17,7 +17,7 @@ Invoke-Op {
     if ($Contains -and $Contains -cnotmatch '\A[A-Za-z0-9 ._:-]{1,64}\z') { throw 'InvalidArguments: Contains must be 1-64 letters, digits, spaces or . - _ :' }
     if (-not (Get-Command Get-DhcpServerInDC -ErrorAction SilentlyContinue)) { throw 'NotInstalled: DhcpServer module (RSAT) not present where Hermes runs PowerShell' }
     $servers = @(Get-DhcpServerInDC | ForEach-Object { "$($_.DnsName)" } | Where-Object { $_ })
-    $fan = Invoke-HermesCatalogFanout -Computers $servers -ArgumentList @("$Contains") -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers $servers -ArgumentList @("$Contains") -Script {
         param($filter)
         $ErrorActionPreference = 'Stop'
         $out = @()

@@ -3,7 +3,7 @@ param(
     [ValidateSet('summary', 'html')][string]$Format = 'summary'
 )
 Invoke-Op {
-    $gpo = Get-HermesGpo $Identity
+    $gpo = Get-SysadminGpo $Identity
     if ($Format -eq 'html') {
         return @{ id = $gpo.Id.ToString(); name = $gpo.DisplayName; html = (Get-GPOReport -Guid $gpo.Id -ReportType Html) }
     }

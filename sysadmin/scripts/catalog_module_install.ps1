@@ -8,14 +8,14 @@ Invoke-Op {
     $mods = @((ConvertFrom-Json -InputObject $Lock).modules)
     $byName = @{}
     foreach ($m in $mods) {
-        Assert-Hermes ("$($m.name)" -match '^[A-Za-z0-9._-]+$') "Lock entry has an invalid module name '$($m.name)'."
-        Assert-Hermes ("$($m.version)" -match '^\d+(\.\d+){1,3}$') "Lock entry $($m.name) has an invalid version '$($m.version)'."
+        Assert-Sysadmin ("$($m.name)" -match '^[A-Za-z0-9._-]+$') "Lock entry has an invalid module name '$($m.name)'."
+        Assert-Sysadmin ("$($m.version)" -match '^\d+(\.\d+){1,3}$') "Lock entry $($m.name) has an invalid version '$($m.version)'."
         $byName[$m.name] = $m
     }
     foreach ($m in $mods) {
-        foreach ($r in @($m.requires)) { Assert-Hermes ($r -and $byName.ContainsKey($r)) "Lock entry $($m.name) requires '$r', which is not in the lock." }
+        foreach ($r in @($m.requires)) { Assert-Sysadmin ($r -and $byName.ContainsKey($r)) "Lock entry $($m.name) requires '$r', which is not in the lock." }
     }
-    Assert-Hermes ($byName.ContainsKey($Name)) "'$Name' is not a pinned module."
+    Assert-Sysadmin ($byName.ContainsKey($Name)) "'$Name' is not a pinned module."
 
     # Dependencies first; $state is 1 while visiting (a revisit is a cycle) and 2 when done.
     $order = New-Object System.Collections.ArrayList
@@ -32,14 +32,14 @@ Invoke-Op {
     }
     & $visit $Name
 
-    $root = Join-Path $env:ProgramData 'HermesSysadmin\Modules'
+    $root = Join-Path $env:ProgramData 'Sysadmin\Modules'
     $stagingDir = Join-Path $root 'staging'
     $recordFile = Join-Path $root 'installed.json'
     $arrow = [string][char]0x2192
 
     if ($Preview) {
         $rootNote = @()
-        $st = Get-HermesModuleRootState
+        $st = Get-SysadminModuleRootState
         if ($st.state -eq 'missing') { $rootNote = @("Create $root with an administrators-only ACL") }
         elseif ($st.state -eq 'broad') { $rootNote = @("Existing module root will be re-secured (administrators-only ACL): $($st.reason)") }
         elseif ($st.state -eq 'foreign') { $rootNote = @("Existing module root fails the safety check and the install will refuse to run: $($st.reason)") }
@@ -47,7 +47,7 @@ Invoke-Op {
             $m = $byName[$n]
             $dest = Join-Path $root (Join-Path $m.name $m.version)
             $staged = Join-Path $stagingDir "$($m.name).$($m.version).nupkg"
-            if (Test-HermesModuleVerified -Name $m.name -Version $m.version -PackageHash $m.package_hash) { "$($m.name) $($m.version): already installed" }
+            if (Test-SysadminModuleVerified -Name $m.name -Version $m.version -PackageHash $m.package_hash) { "$($m.name) $($m.version): already installed" }
             elseif (Test-Path -LiteralPath $staged) { "Use staged package $staged $arrow verify SHA512 $arrow install to $dest" }
             else { "Download https://www.powershellgallery.com/api/v2/package/$($m.name)/$($m.version) $arrow verify SHA512 $arrow install to $dest" }
         })
@@ -56,7 +56,7 @@ Invoke-Op {
             @{
                 name = $m.name; version = $m.version
                 installed = [bool](Test-Path -LiteralPath (Join-Path $root (Join-Path $m.name $m.version)))
-                verified = [bool](Test-HermesModuleVerified -Name $m.name -Version $m.version -PackageHash $m.package_hash)
+                verified = [bool](Test-SysadminModuleVerified -Name $m.name -Version $m.version -PackageHash $m.package_hash)
             }
         })
         return @{
@@ -68,15 +68,15 @@ Invoke-Op {
 
     [Reflection.Assembly]::LoadWithPartialName('System.IO.Compression.FileSystem') | Out-Null
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    Assert-HermesModuleRoot -Create
-    Assert-HermesModuleRoot
+    Assert-SysadminModuleRoot -Create
+    Assert-SysadminModuleRoot
     New-Item -ItemType Directory -Path $stagingDir -Force | Out-Null
 
-    $record = Get-HermesModuleRecord
+    $record = Get-SysadminModuleRecord
     $results = @()
     foreach ($n in $order) {
         $m = $byName[$n]
-        if (Test-HermesModuleVerified -Name $m.name -Version $m.version -PackageHash $m.package_hash) {
+        if (Test-SysadminModuleVerified -Name $m.name -Version $m.version -PackageHash $m.package_hash) {
             $results += @{ name = $m.name; version = $m.version; action = 'already installed' }
             continue
         }
@@ -119,7 +119,7 @@ Invoke-Op {
                     if (-not $sig.SignerCertificate -or -not $sig.SignerCertificate.Subject.Contains($m.signer)) { throw "$($m.name) $($m.version): $($f.Name) is not signed by $($m.signer)." }
                 }
             }
-            $fileHashes = Get-HermesFileHashMap -Dir $content
+            $fileHashes = Get-SysadminFileHashMap -Dir $content
             $dest = Join-Path $root (Join-Path $m.name $m.version)
             New-Item -ItemType Directory -Path (Join-Path $root $m.name) -Force | Out-Null
             if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }

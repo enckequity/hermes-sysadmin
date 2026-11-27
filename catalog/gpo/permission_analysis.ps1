@@ -12,7 +12,7 @@ source: In-box GroupPolicy (Get-GPPermission)
 #>
 param()
 Invoke-Op {
-    $dcName = Get-HermesDc
+    $dcName = Get-SysadminDc
     $domSid = (Get-ADDomain).DomainSID.Value
     $admin = @('S-1-5-18', 'S-1-5-9', "$domSid-512", "$domSid-519", 'S-1-5-32-544')
     $errs = @()

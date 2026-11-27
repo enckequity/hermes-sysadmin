@@ -15,10 +15,10 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [bool]$Enabled = $true, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     $want = if ($Enabled) { 0 } else { 1 }
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -Script {
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -Script {
             [pscustomobject]@{ before = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server').fDenyTSConnections }
         }
         $cur = @{}; foreach ($r in $read.items) { $cur[$r['host']] = $r['before'] }
@@ -26,7 +26,7 @@ Invoke-Op {
                   changes = @($read.items | ForEach-Object { "$($_['host']): fDenyTSConnections $($_['before']) -> $want" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($want) -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($want) -Script {
         param($v)
         $ErrorActionPreference = 'Stop'
         $k = 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server'

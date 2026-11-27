@@ -12,8 +12,8 @@ source: In-box registry through .NET Microsoft.Win32.Registry (SCHANNEL Ciphers,
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         # Cipher key names contain '/', which the registry provider treats as a path separator, so read through .NET.
         $hklm = [Microsoft.Win32.Registry]::LocalMachine

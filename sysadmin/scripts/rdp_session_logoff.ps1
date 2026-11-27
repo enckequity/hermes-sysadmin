@@ -5,7 +5,7 @@ param(
 )
 Invoke-Op {
     if ($Preview) {
-        $r = Invoke-HermesOne -Computer $ComputerName -Script {
+        $r = Invoke-SysadminOne -Computer $ComputerName -Script {
             [pscustomobject]@{ lines = @(& quser.exe 2>&1 | ForEach-Object { "$_" }) }
         }
         return @{
@@ -14,7 +14,7 @@ Invoke-Op {
             current = @{ sessions = @($r.lines) }
         }
     }
-    $r = Invoke-HermesOne -Computer $ComputerName -ArgumentList @($SessionId) -Script {
+    $r = Invoke-SysadminOne -Computer $ComputerName -ArgumentList @($SessionId) -Script {
         param($Id)
         $out = (& logoff.exe $Id 2>&1 | Out-String).Trim()
         [pscustomobject]@{ ok = ($LASTEXITCODE -eq 0); output = $out }

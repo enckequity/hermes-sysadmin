@@ -16,7 +16,7 @@ Invoke-Op {
     elseif ($Kind -eq 'server' -and $ServerSearchBase) { $adArgs['SearchBase'] = $ServerSearchBase }
     $ad = @(Get-ADComputer @adArgs | Select-Object -First 500)
     $names = @($ad | ForEach-Object { if ($_.DNSHostName) { $_.DNSHostName } else { $_.Name } })
-    $probe = Invoke-HermesCatalogFanout -Computers $names -Script {
+    $probe = Invoke-SysadminCatalogFanout -Computers $names -Script {
         $os = Get-CimInstance Win32_OperatingSystem
         $cs = Get-CimInstance Win32_ComputerSystem
         $disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'"

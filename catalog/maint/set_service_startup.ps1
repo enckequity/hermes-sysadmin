@@ -40,10 +40,10 @@ Invoke-Op {
     if ($critical -contains $Name.ToLowerInvariant()) {
         throw "PolicyBlocked: refusing to change the startup type of '$Name': management, logon, networking, security or the domain controller role depend on it."
     }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     $mode = @{ Automatic = 'Auto'; Manual = 'Manual'; Disabled = 'Disabled' }[$StartupType]
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Name) -Script {
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Name) -Script {
             param($n)
             $dc = ([int](Get-CimInstance Win32_OperatingSystem).ProductType -eq 2)
             $s = Get-CimInstance Win32_Service -Filter "Name = '$n'" -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -58,7 +58,7 @@ Invoke-Op {
                       else { "$($_['host']): $Name startup $($_['before']) -> $StartupType (currently $($_['state']))" } }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Name, $StartupType) -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Name, $StartupType) -Script {
         param($n, $type)
         $ErrorActionPreference = 'Stop'
         if ([int](Get-CimInstance Win32_OperatingSystem).ProductType -eq 2) {

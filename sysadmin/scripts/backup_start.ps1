@@ -5,8 +5,8 @@ param(
     [string[]]$Volumes = @()
 )
 Invoke-Op {
-    Assert-Hermes ($Kind -ne 'volumes' -or $Volumes.Count -gt 0) "kind=volumes needs 'volumes'."
-    $r = Invoke-HermesOne -Computer $ComputerName -ArgumentList @($Kind, $Target, $Volumes, $Global:HermesCred) -Script {
+    Assert-Sysadmin ($Kind -ne 'volumes' -or $Volumes.Count -gt 0) "kind=volumes needs 'volumes'."
+    $r = Invoke-SysadminOne -Computer $ComputerName -ArgumentList @($Kind, $Target, $Volumes, $Global:SysadminCred) -Script {
         param($K, $T, $V, $C)
         Import-Module WindowsServerBackup -ErrorAction Stop
         $running = Get-WBJob -ErrorAction SilentlyContinue

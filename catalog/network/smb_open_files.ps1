@@ -15,8 +15,8 @@ params:
 param([string[]]$Computers = @(), [string]$Ou, [string]$PathContains)
 Invoke-Op {
     if ($PathContains -and $PathContains -cnotmatch '\A[^\x00-\x1f*?"<>|]{1,200}\z') { throw 'InvalidArguments: PathContains must be 1-200 characters with no control characters or * ? " < > |' }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Server
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @("$PathContains") -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Server
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @("$PathContains") -Script {
         param($filter)
         $ErrorActionPreference = 'Stop'
         $files = @(Get-SmbOpenFile)

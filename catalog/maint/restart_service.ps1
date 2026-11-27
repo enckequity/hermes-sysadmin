@@ -19,9 +19,9 @@ Invoke-Op {
     if (@('winrm', 'rpcss', 'lsm', 'termservice') -contains $Name.ToLowerInvariant()) {
         throw "Refusing to restart '$Name': it would drop the management session or destabilise the machine."
     }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Name) -Script {
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Name) -Script {
             param($n)
             $s = Get-Service -Name $n -ErrorAction SilentlyContinue
             [pscustomobject]@{ name = $n; before = if ($s) { "$($s.Status)" } else { 'NotInstalled' } }
@@ -31,7 +31,7 @@ Invoke-Op {
                   changes = @($read.items | ForEach-Object { "$($_['host']): restart $Name (currently $($_['before']))" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Name) -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Name) -Script {
         param($n)
         $ErrorActionPreference = 'Stop'
         $before = (Get-Service -Name $n).Status

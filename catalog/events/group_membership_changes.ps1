@@ -15,7 +15,7 @@ params:
 param([int]$Hours = 168)
 Invoke-Op {
     $dcs = @(Get-ADDomainController -Filter * | ForEach-Object { $_.HostName } | Where-Object { $_ })
-    $fan = Invoke-HermesCatalogFanout -Computers $dcs -ArgumentList @($Hours) -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers $dcs -ArgumentList @($Hours) -Script {
         param($h)
         $ErrorActionPreference = 'Stop'
         $names = @{ 4728 = 'added to global group'; 4729 = 'removed from global group'; 4732 = 'added to local group'; 4733 = 'removed from local group'; 4756 = 'added to universal group'; 4757 = 'removed from universal group' }

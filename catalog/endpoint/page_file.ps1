@@ -12,8 +12,8 @@ source: In-box CIM (Win32_ComputerSystem, Win32_PageFileSetting, Win32_PageFileU
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $cs = Get-CimInstance Win32_ComputerSystem
         $auto = [bool]$cs.AutomaticManagedPagefile
         $ram = [math]::Round([double]$cs.TotalPhysicalMemory / 1GB, 1)

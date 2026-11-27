@@ -12,7 +12,7 @@ source: In-box GroupPolicy (Get-GPO, Get-GPOReport)
 #>
 param()
 Invoke-Op {
-    $dcName = Get-HermesDc
+    $dcName = Get-SysadminDc
     $errs = @()
     $rows = @()
     foreach ($g in @(Get-GPO -All)) {

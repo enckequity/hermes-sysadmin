@@ -8,9 +8,9 @@ param(
     [switch]$Preview
 )
 Invoke-Op {
-    foreach ($t in $Schedule) { Assert-Hermes ($t -match '^([01]?\d|2[0-3]):[0-5]\d$') "Schedule time '$t' must be HH:mm." }
-    Assert-Hermes ($SystemState -or $BareMetal -or $Volumes.Count -gt 0) 'The policy must back up something.'
-    $r = Invoke-HermesOne -Computer $ComputerName -ArgumentList @($Schedule, $Target, $SystemState, $BareMetal, $Volumes, $Global:HermesCred, [bool]$Preview) -Script {
+    foreach ($t in $Schedule) { Assert-Sysadmin ($t -match '^([01]?\d|2[0-3]):[0-5]\d$') "Schedule time '$t' must be HH:mm." }
+    Assert-Sysadmin ($SystemState -or $BareMetal -or $Volumes.Count -gt 0) 'The policy must back up something.'
+    $r = Invoke-SysadminOne -Computer $ComputerName -ArgumentList @($Schedule, $Target, $SystemState, $BareMetal, $Volumes, $Global:SysadminCred, [bool]$Preview) -Script {
         param($Sch, $T, $SS, $BMR, $V, $C, $Pv)
         Import-Module WindowsServerBackup -ErrorAction Stop
         $cur = Get-WBPolicy -ErrorAction SilentlyContinue
@@ -54,7 +54,7 @@ Invoke-Op {
                 "System state: $($before.system_state) -> $SystemState; bare metal: $($before.bare_metal) -> $BareMetal",
                 "Volumes: $(@($before.volumes) -join ', ') -> $(@($Volumes) -join ', ')",
                 "Set-WBPolicy -Force (replaces the existing policy)"
-            ) + @(if ($Target -like '\\*' -and -not $Global:HermesCred) {
+            ) + @(if ($Target -like '\\*' -and -not $Global:SysadminCred) {
                 "UNC target with no stored credential: the scheduled backup writes to $Target as the computer account of $ComputerName, which needs write access to the share"
             })
             current = $before

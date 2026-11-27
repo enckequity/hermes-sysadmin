@@ -1,6 +1,6 @@
 param([Parameter(Mandatory)][string]$ComputerName)
 Invoke-Op {
-    $r = Invoke-HermesOne -Computer $ComputerName -Script {
+    $r = Invoke-SysadminOne -Computer $ComputerName -Script {
         $ts = 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server'
         $pol = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services'
         $deny = $null

@@ -35,7 +35,7 @@ def test_batch_is_in_box_and_every_shipped_gallery_module_is_pinned():
         mod = str(op.meta["module"])
         if mod.startswith("gallery:"):
             assert mod[len("gallery:"):] in pinned, op.name
-            assert "Use-HermesModule" in source(op.meta["id"]) if op.meta["id"] in BATCH_9B else True
+            assert "Use-SysadminModule" in source(op.meta["id"]) if op.meta["id"] in BATCH_9B else True
 
 
 def test_rows_are_capped_and_flag_truncation():
@@ -78,11 +78,11 @@ def test_dns_and_dhcp_validate_inputs_and_report_missing_modules():
 def test_dhcp_runs_locally_on_each_server_without_computername():
     for i in ("dhcp.scope_utilization", "dhcp.leases_for_host"):
         text = source(i)
-        assert "Get-DhcpServerInDC" in text and "Invoke-HermesCatalogFanout" in text
+        assert "Get-DhcpServerInDC" in text and "Invoke-SysadminCatalogFanout" in text
         assert "-ComputerName" not in text, i
     assert "-ComputerName" not in source("dns.zones") and "-ComputerName" not in source("dns.stale_records")
 
 
 def test_sysvol_dfsr_fans_out_and_no_cross_server_cim():
     text = source("gpo.sysvol_dfsr")
-    assert "Invoke-HermesCatalogFanout" in text and "root\\microsoftdfs" in text and "-ComputerName" not in text
+    assert "Invoke-SysadminCatalogFanout" in text and "root\\microsoftdfs" in text and "-ComputerName" not in text

@@ -143,7 +143,7 @@ register(Op(
     name="ad_user_create", toolset=TOOLSET, tier="W", script="ad_user_create",
     description=(
         "Create a user. Give an OU, or a template user whose OU, department and (non-privileged) groups are copied. "
-        "If no password is given a strong one is generated and returned once."
+        "If no password is given a strong one is generated and never returned."
     ),
     params=(
         Param("sam", "string", "sAMAccountName (logon name) for the new user.", required=True),
@@ -186,7 +186,7 @@ register(Op(
 
 register(Op(
     name="ad_user_reset_password", toolset=TOOLSET, tier="W", script="ad_user_reset_password",
-    description="Reset a user's password (generated and returned once if not given), optionally forcing a change at next logon and unlocking.",
+    description="Reset a user's password (a random one that is never returned if not given), optionally forcing a change at next logon and unlocking.",
     params=(
         IDENTITY,
         Param("password", "string", "New password. Omit to generate one."),

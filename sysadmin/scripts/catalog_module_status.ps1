@@ -3,15 +3,15 @@ param(
 )
 Invoke-Op {
     $mods = @((ConvertFrom-Json -InputObject $Lock).modules)
-    $root = Join-Path $env:ProgramData 'HermesSysadmin\Modules'
-    $st = Get-HermesModuleRootState
+    $root = Join-Path $env:ProgramData 'Sysadmin\Modules'
+    $st = Get-SysadminModuleRootState
     $rootSafe = $null
     if ($st.state -eq 'ok') { $rootSafe = $true } elseif ($st.state -ne 'missing') { $rootSafe = $false }
     $items = @(foreach ($m in $mods) {
         $dir = Join-Path $root (Join-Path $m.name $m.version)
         $installed = Test-Path -LiteralPath $dir
         # "verified" = root is admin-only, installed.json matches the pin, and every installed file still has its install-time SHA256.
-        $verified = Test-HermesModuleVerified -Name $m.name -Version $m.version -PackageHash $m.package_hash
+        $verified = Test-SysadminModuleVerified -Name $m.name -Version $m.version -PackageHash $m.package_hash
         $signerOk = $null
         if ($rootSafe -eq $true -and $installed -and $m.signer) {
             $signerOk = $true

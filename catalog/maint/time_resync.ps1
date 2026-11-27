@@ -13,7 +13,7 @@ source: In-box w32tm /resync and w32tm /query /status
 #>
 param([string[]]$Computers = @(), [string]$Ou, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     # $apply = $false only reads the current state; $true also resyncs. Status fields are parsed from English output.
     $script = {
         param($apply)
@@ -41,11 +41,11 @@ Invoke-Op {
         [pscustomobject]@{ source = $a.source; before = $b.last; after = $a.last; exit_code = $code; output = $msg; running = $true }
     }
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($false) -Script $script
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($false) -Script $script
         $cur = @{}; foreach ($r in $read.items) { $cur[$r['host']] = @{ source = $r['source']; last_sync = $r['before']; running = $r['running'] } }
         return @{ summary = "Resynchronise the clock on $($targets.Count) computer(s)"
                   changes = @($read.items | ForEach-Object { if ($_['running']) { "$($_['host']): resync with $($_['source']) (last sync $($_['before']))" } else { "$($_['host']): skipped - $($_['output'])" } }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($true) -Script $script
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($true) -Script $script
 }

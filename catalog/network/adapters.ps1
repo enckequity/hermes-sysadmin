@@ -12,8 +12,8 @@ source: In-box Get-NetAdapter -Physical
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         foreach ($a in @(Get-NetAdapter -Physical | Sort-Object Name | Select-Object -First 50)) {
             $fd = $null

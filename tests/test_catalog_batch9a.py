@@ -32,7 +32,7 @@ def test_batch_9a_present_read_only_dc():
 def test_every_gallery_entry_uses_the_module_loader():
     for i in BATCH_9A:
         if str(ids()[i].meta["module"]).startswith("gallery:"):
-            assert "Use-HermesModule" in source(i), i
+            assert "Use-SysadminModule" in source(i), i
 
 
 def test_no_secret_attributes_or_pingcastle():
@@ -76,7 +76,7 @@ def test_admincount_resolves_protected_groups_by_sid_not_name():
 
 def test_replication_summary_avoids_cross_dc_rpc():
     text = source("ad.replication_summary")
-    assert "-Target $me" in text and "Invoke-HermesCatalogFanout" in text
+    assert "-Target $me" in text and "Invoke-SysadminCatalogFanout" in text
     assert "/showrepl $env:COMPUTERNAME" in text and "/showrepl *" not in text
 
 

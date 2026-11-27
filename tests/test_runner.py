@@ -89,12 +89,12 @@ def test_load_prelude_reads_prelude(scripts):
 def test_real_prelude_defines_helpers():
     text = load_prelude()
     for name in (
-        "function Global:Invoke-Op", "function Global:Get-HermesFanout", "function Global:Iso",
-        "function Global:Get-CnName", "function Global:Get-ParentDn", "function Global:New-HermesPassword",
-        "function Global:ConvertTo-HermesSecure", "function Global:Assert-Hermes",
-        "function Global:ConvertTo-LdapValue", "function Global:Get-HermesGpo", "function Global:Get-XmlText",
-        "function Global:Assert-HermesNotProtected", "function Global:Get-HermesTargets", "function Global:Invoke-HermesOne",
-        "$Global:HermesCred", "'*-AD*:Credential'", "'*-GP*:Server'",
+        "function Global:Invoke-Op", "function Global:Get-SysadminFanout", "function Global:Iso",
+        "function Global:Get-CnName", "function Global:Get-ParentDn", "function Global:New-SysadminPassword",
+        "function Global:ConvertTo-SysadminSecure", "function Global:Assert-Sysadmin",
+        "function Global:ConvertTo-LdapValue", "function Global:Get-SysadminGpo", "function Global:Get-XmlText",
+        "function Global:Assert-SysadminNotProtected", "function Global:Get-SysadminTargets", "function Global:Invoke-SysadminOne",
+        "$Global:SysadminCred", "'*-AD*:Credential'", "'*-GP*:Server'",
     ):
         assert name in text
 
@@ -120,4 +120,4 @@ def test_prelude_maps_policyblocked_message_and_checks_sid_rid_dc_critical():
 def test_user_write_scripts_assert_not_protected(name):
     from sysadmin.runner import SCRIPTS_DIR
 
-    assert "Assert-HermesNotProtected" in (SCRIPTS_DIR / f"{name}.ps1").read_text(encoding="utf-8")
+    assert "Assert-SysadminNotProtected" in (SCRIPTS_DIR / f"{name}.ps1").read_text(encoding="utf-8")

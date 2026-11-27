@@ -15,8 +15,8 @@ params:
 param([string[]]$Computers = @(), [string]$Ou, [int]$RemotePort = 0)
 Invoke-Op {
     if ($RemotePort -lt 0 -or $RemotePort -gt 65535) { throw 'InvalidArguments: RemotePort must be between 0 and 65535' }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($RemotePort) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($RemotePort) -Script {
         param($rp)
         $ErrorActionPreference = 'Stop'
         $names = @{}

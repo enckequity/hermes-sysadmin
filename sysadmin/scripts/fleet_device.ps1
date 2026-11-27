@@ -1,6 +1,6 @@
 param([Parameter(Mandatory)][string]$ComputerName)
 Invoke-Op {
-    $r = Invoke-HermesOne -Computer $ComputerName -Script {
+    $r = Invoke-SysadminOne -Computer $ComputerName -Script {
         $os = Get-CimInstance Win32_OperatingSystem
         $cs = Get-CimInstance Win32_ComputerSystem
         $disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'"

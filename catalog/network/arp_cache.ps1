@@ -12,8 +12,8 @@ source: In-box Get-NetNeighbor
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         $entries = @(Get-NetNeighbor | Where-Object {
             "$($_.State)" -ne 'Unreachable' -and "$($_.LinkLayerAddress)" -notmatch '^(00-00-00-00-00-00|FF-FF-FF-FF-FF-FF|01-00-5E|33-33)' -and "$($_.LinkLayerAddress)" -ne ''

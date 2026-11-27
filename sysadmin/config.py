@@ -85,6 +85,11 @@ def _choice(value: Any, choices: tuple[str, ...], default: str) -> str:
     return text if text in choices else default
 
 
+def _forced_mode(mode: str) -> str:
+    """permissive is not offered: every write asks, whatever the setting says (read-only still blocks writes)."""
+    return "strict" if mode == "permissive" else mode
+
+
 _INTERVAL = re.compile(r"\d+[mh]")
 
 
@@ -150,7 +155,7 @@ def settings_from(raw: Mapping[str, Any] | None, password: str) -> Settings:
         verify_tls=_bool(raw.get("verify_tls"), True),
         server_search_base=str(raw.get("server_search_base") or "").strip(),
         backup_stale_days=_int(raw.get("backup_stale_days"), 7, 1, 365),
-        mode=_choice(raw.get("mode"), MODES, "strict"),
+        mode=_forced_mode(_choice(raw.get("mode"), MODES, "strict")),
         protected_objects=_strings(raw.get("protected_objects")),
         privileged_groups=_strings(raw.get("privileged_groups")),
         enable_powershell_escape=_bool(raw.get("enable_powershell_escape"), False),

@@ -14,8 +14,8 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [int]$Max = 10)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Max) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Max) -Script {
         param($max)
         $events = @()
         try {

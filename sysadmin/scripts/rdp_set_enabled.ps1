@@ -6,7 +6,7 @@ param(
 Invoke-Op {
     $verb = if ($Enabled) { 'Enable' } else { 'Disable' }
     if ($Preview) {
-        $remote = Get-HermesFanout -Computers $Hosts -Script {
+        $remote = Get-SysadminFanout -Computers $Hosts -Script {
             $ts = Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server'
             [pscustomobject]@{ enabled = ($ts.fDenyTSConnections -eq 0) }
         }
@@ -16,7 +16,7 @@ Invoke-Op {
             current = @{ hosts = $remote.results; unreachable = $remote.errors }
         }
     }
-    $remote = Get-HermesFanout -Computers $Hosts -ArgumentList @($Enabled) -Script {
+    $remote = Get-SysadminFanout -Computers $Hosts -ArgumentList @($Enabled) -Script {
         param($On)
         $ErrorActionPreference = 'Stop'
         Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value ([int](-not $On))

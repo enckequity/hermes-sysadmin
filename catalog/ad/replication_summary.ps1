@@ -12,7 +12,7 @@ source: In-box ActiveDirectory (Get-ADReplicationPartnerMetadata, Get-ADReplicat
 #>
 param()
 Invoke-Op {
-    $me = Get-HermesDc
+    $me = Get-SysadminDc
     $errors = @()
     $rows = @()
     try {
@@ -31,7 +31,7 @@ Invoke-Op {
     # That DC is already covered by the partner metadata and failure rows above; fan out to the others.
     $meShort = ($me -split '\.')[0]
     $dcs = @($allDcs | Where-Object { ($_ -split '\.')[0] -ne $meShort })
-    $fan = Invoke-HermesCatalogFanout -Computers $dcs -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers $dcs -Script {
         $ErrorActionPreference = 'Stop'
         $out = & { $ErrorActionPreference = 'Continue'; repadmin.exe /showrepl $env:COMPUTERNAME /csv 2>$null }
         $lines = @($out | Where-Object { $_ -and ("$_".Trim() -ne '') })

@@ -1,13 +1,13 @@
 param([string]$Identity)
 Invoke-Op {
     $filterId = $null
-    if ($Identity) { $filterId = (Get-HermesGpo $Identity).Id.ToString() }
-    $dc = Get-HermesDc
+    if ($Identity) { $filterId = (Get-SysadminGpo $Identity).Id.ToString() }
+    $dc = Get-SysadminDc
     # The backup folder is on the DC; read it there (inline over WinRM on a DC, one hop otherwise).
-    $r = Invoke-HermesOnDc -ArgumentList @($filterId) -Script {
+    $r = Invoke-SysadminOnDc -ArgumentList @($filterId) -Script {
         param($FilterId)
         $ErrorActionPreference = 'Stop'
-        $root = Join-Path $env:ProgramData 'HermesSysadmin\GpoBackups'
+        $root = Join-Path $env:ProgramData 'Sysadmin\GpoBackups'
         $text = { param($Node) if ($null -eq $Node) { '' } elseif ($Node -is [System.Xml.XmlNode]) { $Node.InnerText } else { "$Node" } }
         $utc = { param($Value) try { ([datetime]$Value).ToUniversalTime().ToString('o') } catch { "$Value" } }
         $found = @()

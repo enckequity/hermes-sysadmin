@@ -22,13 +22,13 @@ Invoke-Op {
     if ($Message.TrimStart().StartsWith('/')) { throw 'Message must not start with a slash.' }
     $text = $Message.Replace('"', "'").TrimEnd('\')
     if ([string]::IsNullOrWhiteSpace($text)) { throw 'Message is empty after trimming trailing backslashes.' }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     if ($Preview) {
         return @{ summary = "Send a message to all sessions on $($targets.Count) computer(s) for $Seconds seconds"
                   changes = @($targets | ForEach-Object { "${_}: show '$text' for $Seconds seconds" })
                   current = @{} }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($text, $Seconds) -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($text, $Seconds) -Script {
         param($msg, $sec)
         $ErrorActionPreference = 'Stop'
         $code = & { $ErrorActionPreference = 'Continue'; & msg.exe '*' "/TIME:$sec" $msg 2>$null | Out-Null; [int]$LASTEXITCODE }

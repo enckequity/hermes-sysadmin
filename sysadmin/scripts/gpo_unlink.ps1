@@ -4,7 +4,7 @@ param(
     [switch]$Preview
 )
 Invoke-Op {
-    $gpo = Get-HermesGpo $Identity
+    $gpo = Get-SysadminGpo $Identity
     if ($Preview) {
         $inherit = Get-GPInheritance -Target $Target
         return @{

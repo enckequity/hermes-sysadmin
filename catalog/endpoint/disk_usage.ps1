@@ -16,8 +16,8 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [int]$MinFreePercent = 10)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($MinFreePercent) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($MinFreePercent) -Script {
         param($min)
         Get-Volume | Where-Object { $_.DriveType -eq 'Fixed' -and $_.DriveLetter } | ForEach-Object {
             [pscustomobject]@{ drive = "$($_.DriveLetter):"; size_gb = [math]::Round($_.Size/1GB,1)

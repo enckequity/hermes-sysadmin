@@ -14,8 +14,8 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [int]$MaxDays = 30)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($MaxDays) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($MaxDays) -Script {
         param($max)
         $os = Get-CimInstance Win32_OperatingSystem
         $up = (Get-Date) - $os.LastBootUpTime

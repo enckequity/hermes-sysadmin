@@ -17,8 +17,8 @@ param([string[]]$Computers = @(), [string]$Ou, [string]$Target, [int]$Hops = 15)
 Invoke-Op {
     if ($Target -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9.-]{0,252}\z') { throw 'InvalidArguments: Target must be a host name or IP address (letters, digits, dots and hyphens)' }
     if ($Hops -lt 1 -or $Hops -gt 20) { throw 'InvalidArguments: Hops must be between 1 and 20' }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Target, $Hops) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Target, $Hops) -Script {
         param($t, $h)
         $ErrorActionPreference = 'Stop'
         $r = Test-NetConnection -ComputerName $t -TraceRoute -Hops $h -WarningAction SilentlyContinue

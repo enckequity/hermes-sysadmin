@@ -12,8 +12,8 @@ source: In-box CIM (Win32_Battery, root\wmi BatteryFullChargedCapacity and Batte
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $b = @(Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue)
         if ($b.Count -eq 0) { return [pscustomobject]@{ present = $false; charge_pct = $null; health_pct = $null } }
         $health = $null

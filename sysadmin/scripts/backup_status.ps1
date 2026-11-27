@@ -4,9 +4,9 @@ param(
     [string]$ServerSearchBase
 )
 Invoke-Op {
-    $targets = @(Get-HermesTargets -Computers $Hosts -Ou $Ou -SearchBase $ServerSearchBase)
-    Assert-Hermes ($targets.Count -gt 0) 'No target computers found.'
-    $remote = Get-HermesFanout -Computers $targets -Script {
+    $targets = @(Get-SysadminTargets -Computers $Hosts -Ou $Ou -SearchBase $ServerSearchBase)
+    Assert-Sysadmin ($targets.Count -gt 0) 'No target computers found.'
+    $remote = Get-SysadminFanout -Computers $targets -Script {
         $iso = { param($d) if ($d -and ([datetime]$d) -gt [datetime]'1990-01-01') { ([datetime]$d).ToUniversalTime().ToString('o') } else { $null } }
         $feature = Get-WindowsFeature -Name Windows-Server-Backup -ErrorAction SilentlyContinue
         if (-not $feature -or -not $feature.Installed) {

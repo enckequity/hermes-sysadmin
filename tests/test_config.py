@@ -28,7 +28,7 @@ def test_parses_and_coerces_values():
     )
     assert s.host == "dc01.corp.local"
     assert s.port == 5985 and s.use_https is False and s.auth == "kerberos"
-    assert s.mode == "permissive"
+    assert s.mode == "strict"  # permissive is forced to strict
     assert s.protected_objects == ("svc-sql", "ceo")
     assert s.privileged_groups == ("Tier0",)
     assert s.backup_stale_days == 3

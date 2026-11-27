@@ -13,7 +13,7 @@ source: In-box DnsServer (Get-DnsServerScavenging) run locally on each DC throug
 param()
 Invoke-Op {
     $dcs = @(Get-ADDomainController -Filter * | ForEach-Object { $_.HostName } | Where-Object { $_ })
-    $fan = Invoke-HermesCatalogFanout -Computers $dcs -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers $dcs -Script {
         $ErrorActionPreference = 'Stop'
         if (-not (Get-Command Get-DnsServerScavenging -ErrorAction SilentlyContinue)) { throw 'NotInstalled: the DNS Server role (DnsServer module) is not on this DC' }
         $s = Get-DnsServerScavenging

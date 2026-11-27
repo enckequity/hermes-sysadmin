@@ -13,7 +13,7 @@ source: In-box CIM (root\microsoftdfs DfsrReplicatedFolderInfo), SmbShare and Se
 param()
 Invoke-Op {
     $dcs = @(Get-ADDomainController -Filter * | ForEach-Object { $_.HostName } | Where-Object { $_ })
-    $fan = Invoke-HermesCatalogFanout -Computers $dcs -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers $dcs -Script {
         $ErrorActionPreference = 'Stop'
         $names = @{ 0 = 'Uninitialized'; 1 = 'Initialized'; 2 = 'Initial sync'; 3 = 'Auto recovery'; 4 = 'Normal'; 5 = 'In error' }
         $state = 'unavailable'

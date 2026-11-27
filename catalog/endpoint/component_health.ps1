@@ -12,8 +12,8 @@ source: In-box dism.exe /Online /Cleanup-Image /CheckHealth
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Continue'
         $out = @(dism.exe /English /Online /Cleanup-Image /CheckHealth 2>&1 | ForEach-Object { "$_" })
         $code = $LASTEXITCODE

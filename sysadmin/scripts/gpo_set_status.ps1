@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory)][ValidateSet('AllSettingsEnabled', 'AllSettingsDisabled', 'UserSettingsDisabled', 'ComputerSettingsDisabled')][string]$Status
 )
 Invoke-Op {
-    $gpo = Get-HermesGpo $Identity
+    $gpo = Get-SysadminGpo $Identity
     $before = "$($gpo.GpoStatus)"
     $gpo.GpoStatus = $Status
     @{ gpo = $gpo.DisplayName; from = $before; to = $Status }

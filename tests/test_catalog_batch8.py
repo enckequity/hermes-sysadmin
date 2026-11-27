@@ -69,8 +69,8 @@ def test_wu_install_uses_constant_encoded_task_body():
     code = body("patch.wu_install")
     for needle in ("Register-ScheduledTask", "New-ScheduledTaskAction -Execute 'powershell.exe'",
                    "-NoProfile -NonInteractive -EncodedCommand", "New-ScheduledTaskPrincipal -UserId 'SYSTEM' -RunLevel Highest",
-                   "Start-ScheduledTask", "HermesSysadmin-WUInstall", "$env:windir 'Logs\\HermesSysadmin'", "WUInstall.log", "-AllowStartIfOnBatteries -DontStopIfGoingOnBatteries",
-                   "IsDownloaded", "CanRequestUserInput", "Unregister-ScheduledTask -TaskName 'HermesSysadmin-WUInstall' -Confirm:$false", "an install is already running",
+                   "Start-ScheduledTask", "Sysadmin-WUInstall", "$env:windir 'Logs\\Sysadmin'", "WUInstall.log", "-AllowStartIfOnBatteries -DontStopIfGoingOnBatteries",
+                   "IsDownloaded", "CanRequestUserInput", "Unregister-ScheduledTask -TaskName 'Sysadmin-WUInstall' -Confirm:$false", "an install is already running",
                    "0FA1201D-4330-4FA8-8AE9-B877473B6441", "E6CF1350-C01B-414D-A61F-263D14D133B4",
                    "[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($body))"):
         assert needle in code, needle
@@ -83,9 +83,9 @@ def test_wu_install_uses_constant_encoded_task_body():
 def test_wu_install_log_is_under_windir_and_guarded_against_reparse_points():
     code = body("patch.wu_install")
     assert "ProgramData" not in code
-    assert code.count("Join-Path $env:windir 'Logs\\HermesSysadmin\\WUInstall.log'") == 1  # fan-out reader
+    assert code.count("Join-Path $env:windir 'Logs\\Sysadmin\\WUInstall.log'") == 1  # fan-out reader
     tmpl = re.search(r"\$bodyTemplate = @'\n(.*?)\n'@", code, re.S).group(1)
-    assert "Join-Path $env:windir 'Logs\\HermesSysadmin'" in tmpl
+    assert "Join-Path $env:windir 'Logs\\Sysadmin'" in tmpl
     for needle in ("ReparsePoint", "log folder is a reparse point", "log file is a reparse point", "S-1-5-32-544", "S-1-5-18",
                    "GetOwner([Security.Principal.SecurityIdentifier])", "$safe = $true"):
         assert needle in tmpl, needle

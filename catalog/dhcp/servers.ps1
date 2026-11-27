@@ -15,7 +15,7 @@ Invoke-Op {
     if (-not (Get-Command Get-DhcpServerInDC -ErrorAction SilentlyContinue)) { throw 'NotInstalled: DhcpServer module (RSAT) not present where Hermes runs PowerShell' }
     $inDc = @(Get-DhcpServerInDC | Where-Object { $_.DnsName })
     $servers = @($inDc | ForEach-Object { "$($_.DnsName)" })
-    $fan = Invoke-HermesCatalogFanout -Computers $servers -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers $servers -Script {
         $ErrorActionPreference = 'Stop'
         $s = Get-DhcpServerSetting
         $audit = $null

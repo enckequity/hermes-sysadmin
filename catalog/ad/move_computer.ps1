@@ -23,7 +23,7 @@ Invoke-Op {
     $found = @(Get-ADComputer -LDAPFilter "(sAMAccountName=$Name`$)" -Properties userAccountControl, primaryGroupID)
     if ($found.Count -ne 1) { throw "Cannot find a single computer named '$Name'." }
     $c = $found[0]
-    Assert-HermesNotProtected $c
+    Assert-SysadminNotProtected $c
     if ([int]$c.userAccountControl -band 8192 -or [int]$c.userAccountControl -band 67108864) { throw "PolicyBlocked: $($c.Name) is a domain controller; the plugin will not move it." }
     $dest = Get-ADObject -Identity $TargetOu -ErrorAction Stop
     if (@('organizationalUnit', 'container') -notcontains "$($dest.ObjectClass)") { throw "InvalidArguments: $TargetOu is a $($dest.ObjectClass), not an OU or container." }

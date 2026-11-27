@@ -14,9 +14,9 @@ source: In-box CIM (Win32_OperatingSystem ProductType, Win32_NetworkAdapterConfi
 #>
 param([string[]]$Computers = @(), [string]$Ou, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -Script {
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -Script {
             $ErrorActionPreference = 'Stop'
             $productType = [int](Get-CimInstance Win32_OperatingSystem).ProductType
             $nics = @(Get-CimInstance Win32_NetworkAdapterConfiguration -Filter 'IPEnabled = TRUE AND DHCPEnabled = TRUE')
@@ -41,7 +41,7 @@ Invoke-Op {
                   changes = @($changes) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         if ([int](Get-CimInstance Win32_OperatingSystem).ProductType -ne 1) {
             throw "Refusing to renew DHCP on $env:COMPUTERNAME`: it is a server or domain controller."

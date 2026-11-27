@@ -15,13 +15,13 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [bool]$Force = $true, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     if ($Preview) {
         return @{ summary = "Run gpupdate /target:computer$(if ($Force) { ' /force' }) on $($targets.Count) computer(s)"
                   changes = @($targets | ForEach-Object { "${_}: gpupdate /target:computer$(if ($Force) { ' /force' })" })
                   current = @{ hosts = @($targets) } }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Force) -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Force) -Script {
         param($force)
         $gp = @('/target:computer'); if ($force) { $gp += '/force' }
         $out = @(& { $ErrorActionPreference = 'Continue'; & gpupdate.exe @gp 2>&1 })

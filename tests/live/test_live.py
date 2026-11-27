@@ -99,7 +99,7 @@ def test_user_lifecycle(svc):
     sam = f"zz-hermes-test-{uuid.uuid4().hex[:6]}"
     try:
         created = ok(call(svc, "ad_user_create", {"sam": sam, "given_name": "Hermes", "surname": "Test", "ou": TEST_OU}, approved=True))
-        assert created.get("password"), "generated password must be returned once"
+        assert not created.get("password"), "a generated password must never be returned"
         ok(call(svc, "ad_user_disable", {"identity": sam, "note": "live test"}, approved=True))
         assert ok(call(svc, "ad_user_get", {"identity": sam}))["enabled"] is False
         ok(call(svc, "ad_user_enable", {"identity": sam}, approved=True))

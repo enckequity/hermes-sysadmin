@@ -14,8 +14,8 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [bool]$NotAuditedOnly = $false)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    $fan = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($NotAuditedOnly) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $fan = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($NotAuditedOnly) -Script {
         param($onlyNone)
         $ErrorActionPreference = 'Stop'
         $lines = @(& { $ErrorActionPreference = 'Continue'; & auditpol.exe /get /category:* /r 2>$null })

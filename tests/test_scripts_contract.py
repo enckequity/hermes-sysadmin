@@ -104,7 +104,7 @@ def test_all_scripts_parse(directory):
 def test_group_member_scripts_resolve_uniquely_and_change_resolved_objects():
     for name, cmd in (("ad_group_add_member", "Add-ADGroupMember"), ("ad_group_remove_member", "Remove-ADGroupMember")):
         text = (SCRIPTS_DIR / f"{name}.ps1").read_text(encoding="utf-8")
-        assert "Resolve-HermesMember" in text and "cn=" not in text
+        assert "Resolve-SysadminMember" in text and "cn=" not in text
         assert f"{cmd} -Identity $g -Members $dns" in text
 
 
@@ -119,11 +119,11 @@ def test_web_download_is_confined_to_the_module_installer():
 
 # --- DC locality (Task 17) ---------------------------------------------------------------------
 # Over WinRM the session runs ON a DC; over the local transport it runs on the Hermes machine. Code outside
-# a fan-out / Invoke-HermesOnDc scriptblock must not read DC-local state directly.
+# a fan-out / Invoke-SysadminOnDc scriptblock must not read DC-local state directly.
 DC_LOCAL = re.compile(
-    r"\$env:COMPUTERNAME|SYSVOL\\domain|\\SYSVOL\b|NTDS\\|HermesSysadmin\\GpoBackups"
+    r"\$env:COMPUTERNAME|SYSVOL\\domain|\\SYSVOL\b|NTDS\\|Sysadmin\\GpoBackups"
     r"|\bGet-WinEvent\b|\bGet-EventLog\b|\bwbadmin\b|\brepadmin\b|\bdcdiag\b|\bw32tm\b|\bdfsrdiag\b"
-    r"|\bGet-Service\b|\bGet-CimInstance\b|\bGet-WmiObject\b|\bGet-SmbShare\b|\bGet-WB\w+|\$Global:HermesLocalDc",
+    r"|\bGet-Service\b|\bGet-CimInstance\b|\bGet-WmiObject\b|\bGet-SmbShare\b|\bGet-WB\w+|\$Global:SysadminLocalDc",
     re.IGNORECASE,
 )
 # Waivers, each with its reason.
@@ -132,12 +132,12 @@ DC_LOCAL_ALLOWED = {
     "backup_cancel": "wbadmin runs inside the fan-out; the name only appears in the error message",
 }
 _REMOTE_BLOCK = re.compile(
-    r"\b(Get-HermesFanout|Invoke-HermesOne|Invoke-HermesCatalogFanout|Invoke-HermesOnDc)\b[^\n]*?-Script\s*\{"
+    r"\b(Get-SysadminFanout|Invoke-SysadminOne|Invoke-SysadminCatalogFanout|Invoke-SysadminOnDc)\b[^\n]*?-Script\s*\{"
 )
 
 
 def _outside_remote_blocks(code: str) -> str:
-    """The code with every fan-out / Invoke-HermesOnDc scriptblock body removed (balanced braces)."""
+    """The code with every fan-out / Invoke-SysadminOnDc scriptblock body removed (balanced braces)."""
     out, pos = [], 0
     for m in _REMOTE_BLOCK.finditer(code):
         if m.start() < pos:
@@ -153,7 +153,7 @@ def _outside_remote_blocks(code: str) -> str:
 
 
 def test_remote_block_stripper():
-    code = "a; Invoke-HermesOnDc -ArgumentList @(1) -Script { Get-WinEvent; if ($x) { w32tm } }; Get-Service"
+    code = "a; Invoke-SysadminOnDc -ArgumentList @(1) -Script { Get-WinEvent; if ($x) { w32tm } }; Get-Service"
     stripped = _outside_remote_blocks(code)
     assert "Get-WinEvent" not in stripped and "w32tm" not in stripped and "Get-Service" in stripped
 
@@ -169,7 +169,7 @@ def test_no_dc_local_reads_outside_the_dc_helpers(path):
         return
     outside = _outside_remote_blocks(_code(path.read_text(encoding="utf-8")))
     hits = sorted({m.group(0) for m in DC_LOCAL.finditer(outside)})
-    assert not hits, f"DC-local state read on the session host: {hits}; use Invoke-HermesOnDc, Get-HermesDc, Get-HermesSysvolPath or a fan-out"
+    assert not hits, f"DC-local state read on the session host: {hits}; use Invoke-SysadminOnDc, Get-SysadminDc, Get-SysadminSysvolPath or a fan-out"
 
 
 @pytest.mark.parametrize("path", DC_SCRIPTS, ids=lambda p: f"{p.parent.name}/{p.name}")
@@ -177,10 +177,10 @@ def test_dns_server_cmdlets_target_the_dc(path):
     outside = _outside_remote_blocks(_code(path.read_text(encoding="utf-8")))
     for line in outside.splitlines():
         if re.search(r"\b(Get|Set|Add|Remove)-DnsServer\w+\s", line) and "Get-Command" not in line:
-            assert re.search(r"@dns\b", line, re.I), f"DnsServer cmdlet without the @dns (Get-HermesDcTarget) splat: {line.strip()}"
+            assert re.search(r"@dns\b", line, re.I), f"DnsServer cmdlet without the @dns (Get-SysadminDcTarget) splat: {line.strip()}"
 
 
 def test_backup_scripts_tolerate_a_null_service_credential():
     for name in ("backup_start", "backup_set_policy"):
         text = (SCRIPTS_DIR / f"{name}.ps1").read_text(encoding="utf-8")
-        assert "-Credential $C" not in text, f"{name}: build the New-WBBackupTarget splat; HermesCred is $null in local mode"
+        assert "-Credential $C" not in text, f"{name}: build the New-WBBackupTarget splat; SysadminCred is $null in local mode"

@@ -27,7 +27,7 @@ Invoke-Op {
     foreach ($u in $keep) {
         if ("$u" -cnotmatch '\A([A-Za-z0-9][A-Za-z0-9._-]{0,14}\\)?[A-Za-z0-9 ._$@-]{1,104}\z') { throw "InvalidArguments: Exclude entry '$u' must be a user name such as jsmith or CONTOSO\jsmith" }
     }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     # $delete = $false only lists the profiles that would go; $true removes them.
     $script = {
         param($minDays, $keep, $max, $delete)
@@ -88,7 +88,7 @@ Invoke-Op {
         }
     }
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($MinDaysUnused, $keep, $Max, $false) -Script $script
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($MinDaysUnused, $keep, $Max, $false) -Script $script
         $cur = @{}
         foreach ($r in $read.items) { if (-not $cur.ContainsKey($r['host'])) { $cur[$r['host']] = @() }; $cur[$r['host']] += "$($r['user']) (last used $($r['last_use']))" }
         $del = @($read.items | Where-Object { -not $_['error'] })
@@ -98,5 +98,5 @@ Invoke-Op {
                       else { "$($_['host']): delete profile $($_['user']) at $($_['path']) (last used $($_['last_use']))" } }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($MinDaysUnused, $keep, $Max, $true) -Script $script
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($MinDaysUnused, $keep, $Max, $true) -Script $script
 }

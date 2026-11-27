@@ -12,8 +12,8 @@ source: In-box CIM (Win32_StartupCommand)
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         Get-CimInstance Win32_StartupCommand | Select-Object -First 200 | ForEach-Object {
             [pscustomobject]@{ name = "$($_.Name)"; command = "$($_.Command)"; location = "$($_.Location)"; user = "$($_.User)" }
         }

@@ -14,8 +14,8 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [int]$Days = 30)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Server
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Days) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Server
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Days) -Script {
         param($days)
         $ErrorActionPreference = 'Stop'
         $since = (Get-Date).AddDays(-$days)

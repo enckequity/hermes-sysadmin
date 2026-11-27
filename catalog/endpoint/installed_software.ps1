@@ -15,8 +15,8 @@ params:
 param([string[]]$Computers = @(), [string]$Ou, [string]$Filter)
 Invoke-Op {
     if ($Filter -and ($Filter.Length -gt 100 -or $Filter -match '[\r\n]')) { throw "Filter must be a single line of at most 100 characters" }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @("$Filter") -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @("$Filter") -Script {
         param($filter)
         $paths = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
         Get-ItemProperty -Path $paths -ErrorAction SilentlyContinue |

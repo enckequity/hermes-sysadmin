@@ -15,8 +15,8 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [int]$Days = 14, [int]$Top = 20)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Days, $Top) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Days, $Top) -Script {
         param($days, $top)
         $events = @()
         try {

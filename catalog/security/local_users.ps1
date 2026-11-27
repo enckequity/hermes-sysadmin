@@ -12,8 +12,8 @@ source: In-box LocalAccounts (Get-LocalUser) and CIM (Win32_ComputerSystem)
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         function To-Iso($d) { if ($null -eq $d) { return $null }; return ([datetime]$d).ToUniversalTime().ToString('o') }
         if ([int](Get-CimInstance Win32_ComputerSystem).DomainRole -ge 4) {

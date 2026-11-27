@@ -15,7 +15,7 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [int]$OlderThanDays = 7, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     # One script serves both modes: $delete=$false only measures, $delete=$true removes and reports what was freed.
     $script = {
         param($days, $delete)
@@ -55,11 +55,11 @@ Invoke-Op {
         [pscustomobject]@{ files = $files; mb = [math]::Round($bytes / 1MB, 1) }
     }
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($OlderThanDays, $false) -Script $script
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($OlderThanDays, $false) -Script $script
         $cur = @{}; foreach ($r in $read.items) { $cur[$r['host']] = @{ files = $r['files']; mb = $r['mb'] } }
         return @{ summary = "Delete temp files older than $OlderThanDays day(s) on $($targets.Count) computer(s)"
                   changes = @($read.items | ForEach-Object { "$($_['host']): delete $($_['files']) file(s), $($_['mb']) MB" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($OlderThanDays, $true) -Script $script
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($OlderThanDays, $true) -Script $script
 }

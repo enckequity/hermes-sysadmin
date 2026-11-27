@@ -17,7 +17,7 @@ params:
 param([string[]]$Computers = @(), [string]$Ou, [int]$OlderThanDays = 0, [switch]$Preview)
 Invoke-Op {
     if ($OlderThanDays -lt 0) { throw 'InvalidArguments: OlderThanDays must be 0 or more' }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     # One script serves both modes: $delete=$false only measures, $delete=$true removes and reports what was freed.
     $script = {
         param($days, $delete)
@@ -85,12 +85,12 @@ Invoke-Op {
         [pscustomobject]@{ items = $items; files = $acc.files; mb = [math]::Round($acc.bytes / 1MB, 1); failed = $failed; partial = $partial }
     }
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($OlderThanDays, $false) -Script $script
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($OlderThanDays, $false) -Script $script
         $cur = @{}; foreach ($r in $read.items) { $cur[$r['host']] = @{ items = $r['items']; files = $r['files']; mb = $r['mb'] } }
         $scope = if ($OlderThanDays -gt 0) { "deleted more than $OlderThanDays day(s) ago" } else { 'in the bins' }
         return @{ summary = "Permanently delete Recycle Bin items $scope on $($targets.Count) computer(s)"
                   changes = @($read.items | ForEach-Object { if ($_['refused']) { "$($_['host']): refused, $($_['refused']); nothing changes" } else { "$($_['host']): permanently delete $($_['items']) item(s), $($_['files']) file(s), $($_['mb']) MB" + $(if ($_['partial']) { ' (count incomplete: time limit)' } else { '' }) } }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($OlderThanDays, $true) -Script $script
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($OlderThanDays, $true) -Script $script
 }

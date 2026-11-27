@@ -14,8 +14,8 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [bool]$IncludeDisconnected = $false)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($IncludeDisconnected) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($IncludeDisconnected) -Script {
         param($includeDisconnected)
         $meaning = @{ 1 = 'not configured correctly'; 3 = 'driver corrupt or low memory'; 10 = 'cannot start'; 12 = 'not enough free resources'
                       14 = 'restart required'; 18 = 'drivers need reinstalling'; 19 = 'registry configuration damaged'; 21 = 'being removed'

@@ -16,8 +16,8 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [int]$Hours = 72, [bool]$IncludeWarnings = $false, [int]$Max = 50)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Hours, $IncludeWarnings, $Max) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Hours, $IncludeWarnings, $Max) -Script {
         param($h, $warn, $max)
         $ErrorActionPreference = 'Stop'
         $levels = @(1, 2)

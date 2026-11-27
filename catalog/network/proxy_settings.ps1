@@ -12,8 +12,8 @@ source: In-box registry (HKLM Connections WinHttpSettings, Internet Settings and
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         # WinHttpSettings layout: [0..3] struct version, [4..7] counter, [8..11] flags (bit 2 = proxy set),
         # [12..15] proxy length, proxy (ASCII), then 4-byte bypass length and the bypass list (ASCII).

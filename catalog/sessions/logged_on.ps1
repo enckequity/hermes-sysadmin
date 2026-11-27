@@ -12,8 +12,8 @@ source: In-box quser.exe
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         # quser writes "No User exists" to stderr and exits 1 when nobody is logged on; that means zero rows.
         $lines = @(& { $ErrorActionPreference = 'Continue'; quser 2>$null })
         foreach ($line in $lines) {

@@ -15,7 +15,7 @@ params:
 param([int]$Hours = 24)
 Invoke-Op {
     $dcs = @(Get-ADDomainController -Filter * | ForEach-Object { $_.HostName } | Where-Object { $_ })
-    $fan = Invoke-HermesCatalogFanout -Computers $dcs -ArgumentList @($Hours) -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers $dcs -ArgumentList @($Hours) -Script {
         param($h)
         $ErrorActionPreference = 'Stop'
         try {

@@ -28,7 +28,7 @@ Invoke-Op {
         if ($found.Count -ne 1) { @{ name = $n; c = $null; reason = 'not found' }; continue }
         $c = $found[0]
         $reason = $null
-        try { Assert-HermesNotProtected $c } catch { $reason = "$($_.Exception.Message)" -replace '^PolicyBlocked:\s*', '' }
+        try { Assert-SysadminNotProtected $c } catch { $reason = "$($_.Exception.Message)" -replace '^PolicyBlocked:\s*', '' }
         $uac = [int]$c.userAccountControl
         if (-not $reason -and (($uac -band 8192) -or ($uac -band 67108864))) { $reason = 'domain controller' }
         elseif (-not $reason -and @($c.servicePrincipalName | Where-Object { "$_" -like 'MSClusterVirtualServer/*' -or "$_" -like 'MSServerCluster/*' }).Count -gt 0) { $reason = 'failover cluster name object' }

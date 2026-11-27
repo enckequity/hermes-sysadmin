@@ -6,8 +6,8 @@ param(
     [switch]$Preview
 )
 Invoke-Op {
-    Assert-Hermes ($null -ne $Enforced -or $null -ne $Enabled) 'Give enforced and/or enabled.'
-    $gpo = Get-HermesGpo $Identity
+    Assert-Sysadmin ($null -ne $Enforced -or $null -ne $Enabled) 'Give enforced and/or enabled.'
+    $gpo = Get-SysadminGpo $Identity
     $splat = @{ Guid = $gpo.Id; Target = $Target }
     if ($null -ne $Enforced) { $splat.Enforced = $(if ($Enforced) { 'Yes' } else { 'No' }) }
     if ($null -ne $Enabled) { $splat.LinkEnabled = $(if ($Enabled) { 'Yes' } else { 'No' }) }

@@ -12,8 +12,8 @@ source: In-box netsh wlan show profiles
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         # netsh prints an error (or nothing useful) when there is no WLAN service; that means zero rows.
         $lines = @(& { $ErrorActionPreference = 'Continue'; netsh wlan show profiles 2>$null })
         $seen = @{}

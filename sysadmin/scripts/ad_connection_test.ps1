@@ -13,8 +13,8 @@ Invoke-Op {
     $netName = $null
     $netError = $null
     try {
-        $dc = Get-HermesDc
-        $net = Invoke-HermesOnDc -Script {
+        $dc = Get-SysadminDc
+        $net = Invoke-SysadminOnDc -Script {
             $me = [System.Security.Principal.WindowsIdentity]::GetCurrent()
             [pscustomobject]@{
                 name   = $me.Name

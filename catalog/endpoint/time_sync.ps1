@@ -12,8 +12,8 @@ source: In-box w32tm /query /status /verbose and the W32Time\Parameters registry
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $svc = Get-Service -Name W32Time -ErrorAction SilentlyContinue
         $par = Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\W32Time\Parameters' -ErrorAction SilentlyContinue
         $row = [ordered]@{ service = if ($svc) { "$($svc.Status)" } else { 'NotInstalled' }

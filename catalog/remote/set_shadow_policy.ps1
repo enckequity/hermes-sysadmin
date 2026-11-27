@@ -16,8 +16,8 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [int]$Level = 1, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    $read = Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $read = Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $v = $null
         try { $v = (Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services' -ErrorAction Stop).Shadow } catch { }
         [pscustomobject]@{ before = $v }
@@ -28,7 +28,7 @@ Invoke-Op {
                   changes = @($read.items | ForEach-Object { "$($_['host']): Shadow $($_['before']) -> $Level" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Level) -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Level) -Script {
         param($v)
         $ErrorActionPreference = 'Stop'
         $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services'

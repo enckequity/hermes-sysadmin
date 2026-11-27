@@ -13,7 +13,7 @@ source: In-box Stop-Service, Rename-Item, Start-Service and Get-ScheduledTask
 #>
 param([string[]]$Computers = @(), [string]$Ou, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     # $apply = $false only measures and checks; $true also resets the cache.
     $script = {
         param($apply)
@@ -29,7 +29,7 @@ Invoke-Op {
         $row.files = $n; $row.mb = [math]::Round($bytes / 1MB, 1)
         $busy = @()
         $task = $null
-        if (Get-Command -Name Get-ScheduledTask -ErrorAction SilentlyContinue) { $task = Get-ScheduledTask -TaskName 'HermesSysadmin-WUInstall' -ErrorAction SilentlyContinue }
+        if (Get-Command -Name Get-ScheduledTask -ErrorAction SilentlyContinue) { $task = Get-ScheduledTask -TaskName 'Sysadmin-WUInstall' -ErrorAction SilentlyContinue }
         if ($task -and "$($task.State)" -eq 'Running') { $busy += 'a hermes-sysadmin update install is running' }
         if (Get-Process -Name TiWorker -ErrorAction SilentlyContinue) { $busy += 'Windows servicing (TiWorker) is running' }
         try { if ((New-Object -ComObject Microsoft.Update.Installer).IsBusy) { $busy += 'the Windows Update installer is busy' } } catch { }
@@ -50,7 +50,7 @@ Invoke-Op {
         [pscustomobject]$row
     }
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($false) -Script $script
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($false) -Script $script
         $cur = @{}; foreach ($r in $read.items) { $cur[$r['host']] = @{ mb = $r['mb']; files = $r['files']; skipped = $r['skipped']; reason = $r['reason'] } }
         return @{ summary = "Stop wuauserv and BITS, set aside the Windows Update download cache and restart the services on $($targets.Count) computer(s)"
                   changes = @($read.items | ForEach-Object {
@@ -58,5 +58,5 @@ Invoke-Op {
                       else { "$($_['host']): stop wuauserv and BITS, rename SoftwareDistribution\Download ($($_['files']) file(s), $($_['mb']) MB) to Download.old-<timestamp>, restart the services" } }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($true) -Script $script
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($true) -Script $script
 }

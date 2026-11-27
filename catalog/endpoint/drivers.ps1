@@ -17,8 +17,8 @@ param([string[]]$Computers = @(), [string]$Ou, [string]$Name = '', [bool]$Includ
 Invoke-Op {
     if ($null -eq $Name) { $Name = '' }
     if ($Name -cnotmatch '\A[A-Za-z0-9 ._()&+-]{0,100}\z') { throw "InvalidArguments: Name may only contain letters, digits, spaces and . _ - ( ) & + (up to 100 characters)" }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Name, $IncludeMicrosoft) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Name, $IncludeMicrosoft) -Script {
         param($name, $includeMs)
         Get-CimInstance Win32_PnPSignedDriver |
             Where-Object { $_.DeviceName -and $_.DriverVersion } |

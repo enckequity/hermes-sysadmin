@@ -17,9 +17,9 @@ params:
 param([string[]]$Computers = @(), [string]$Ou, [string]$Printer, [switch]$Preview)
 Invoke-Op {
     if ($Printer -cnotmatch '\A[^\\/:*?"<>|\x00-\x1f]{1,256}\z') { throw 'InvalidArguments: Printer must be a printer name (no \ / : * ? " < > | characters, up to 256 characters)' }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Printer) -Script {
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Printer) -Script {
             param($name)
             $ErrorActionPreference = 'Stop'
             $all = @(Get-PrintJob -PrinterName $name)
@@ -40,7 +40,7 @@ Invoke-Op {
                   changes = @($read.items | Where-Object { $null -ne $_['job'] } | ForEach-Object { "$($_['host']): remove job $($_['job']) '$($_['document'])' ($($_['user']))" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable or printer missing ($($_.message))" })
                   current = $cur; totals = $totals }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Printer) -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Printer) -Script {
         param($name)
         $ErrorActionPreference = 'Stop'
         $jobs = @(Get-PrintJob -PrinterName $name)

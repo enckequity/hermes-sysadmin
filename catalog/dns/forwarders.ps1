@@ -13,7 +13,7 @@ source: In-box DnsServer (Get-DnsServerForwarder, Get-DnsServerZone, Get-DnsServ
 param()
 Invoke-Op {
     $dcs = @(Get-ADDomainController -Filter * | ForEach-Object { $_.HostName } | Where-Object { $_ })
-    $fan = Invoke-HermesCatalogFanout -Computers $dcs -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers $dcs -Script {
         $ErrorActionPreference = 'Stop'
         if (-not (Get-Command Get-DnsServerForwarder -ErrorAction SilentlyContinue)) { throw 'NotInstalled: the DNS Server role (DnsServer module) is not on this DC' }
         $f = Get-DnsServerForwarder

@@ -17,15 +17,15 @@ Invoke-Op {
     if ($User -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9._-]{0,63}\z') { throw "InvalidArguments: User must be a sAMAccountName (letters, digits, '.', '_' or '-', up to 64 characters, no domain)" }
     $want = $User.ToLowerInvariant()
     if ($want.Length -gt 20) { $want = $want.Substring(0, 20) }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    # Get-HermesTargets stops at 200 computers; count how many qualified so a capped search is reported.
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    # Get-SysadminTargets stops at 200 computers; count how many qualified so a capped search is reported.
     $named = @($Computers | Where-Object { $_ })
     $eligible = $named
     if ($Ou) { $eligible += @(Get-ADComputer -Filter "Enabled -eq 'True'" -SearchBase $Ou -Properties DNSHostName | ForEach-Object { $_.DNSHostName } | Where-Object { $_ }) }
     elseif ($named.Count -eq 0) { $eligible = @(Get-ADComputer -Filter "Enabled -eq 'True'" -Properties DNSHostName | ForEach-Object { $_.DNSHostName } | Where-Object { $_ }) }
     $eligibleCount = @($eligible | Sort-Object -Unique).Count
     $hostsCapped = ($eligibleCount -gt $targets.Count)
-    $fan = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($want) -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($want) -Script {
         param($w)
         # quser writes "No User exists" to stderr and exits 1 when nobody is logged on; that means zero rows.
         $lines = @(& { $ErrorActionPreference = 'Continue'; quser 2>$null })

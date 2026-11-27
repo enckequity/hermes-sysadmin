@@ -12,7 +12,7 @@ source: In-box ActiveDirectory (Get-ADReplicationAttributeMetadata)
 #>
 param()
 Invoke-Op {
-    $me = Get-HermesDc
+    $me = Get-SysadminDc
     $errors = @()
     $rows = @()
     foreach ($nc in @((Get-ADRootDSE).namingContexts)) {

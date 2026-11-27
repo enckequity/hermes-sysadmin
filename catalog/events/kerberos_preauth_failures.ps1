@@ -15,7 +15,7 @@ params:
 param([int]$Hours = 24)
 Invoke-Op {
     $dcs = @(Get-ADDomainController -Filter * | ForEach-Object { $_.HostName } | Where-Object { $_ })
-    $fan = Invoke-HermesCatalogFanout -Computers $dcs -ArgumentList @($Hours) -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers $dcs -ArgumentList @($Hours) -Script {
         param($h)
         $ErrorActionPreference = 'Stop'
         $reasons = @{ '0x18' = '0x18 wrong password'; '0x12' = '0x12 account disabled, expired or locked out'; '0x17' = '0x17 password expired'; '0x25' = '0x25 clock skew'; '0x10' = '0x10 smart card logon not supported'; '0x6' = '0x6 unknown account' }

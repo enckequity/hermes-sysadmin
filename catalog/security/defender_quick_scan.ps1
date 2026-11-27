@@ -13,7 +13,7 @@ source: In-box Defender (Get-MpComputerStatus), MpCmdRun.exe and CIM (Win32_Proc
 #>
 param([string[]]$Computers = @(), [string]$Ou, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     $work = {
         param($apply)
         $ErrorActionPreference = 'Stop'
@@ -33,11 +33,11 @@ Invoke-Op {
         [pscustomobject]@{ result = 'quick scan started'; last_quick_scan = $last; process_id = [int]$r.ProcessId }
     }
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($false) -Script $work
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($false) -Script $work
         $cur = @{}; foreach ($r in $read.items) { $cur[$r['host']] = @{ last_quick_scan = $r['last_quick_scan'] } }
         return @{ summary = "Start a Defender quick scan on $($targets.Count) computer(s)"
                   changes = @($read.items | ForEach-Object { "$($_['host']): $($_['result']) (last quick scan $($_['last_quick_scan']))" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($true) -Script $work
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($true) -Script $work
 }

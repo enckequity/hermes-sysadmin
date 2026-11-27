@@ -14,8 +14,8 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [bool]$FailedOnly = $false)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($FailedOnly) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($FailedOnly) -Script {
         param($failedOnly)
         # 0 success, 0x41300 ready, 0x41301 running, 0x41303 not yet run, 0x41325 queued
         $okCodes = @([int64]0, [int64]0x41300, [int64]0x41301, [int64]0x41303, [int64]0x41325)

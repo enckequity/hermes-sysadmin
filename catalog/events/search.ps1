@@ -18,8 +18,8 @@ params:
 param([string[]]$Computers = @(), [string]$Ou, [string]$Log = 'System', [int]$Id, [int]$Hours = 24, [int]$Max = 50)
 Invoke-Op {
     if (@('System', 'Application', 'Security') -cnotcontains $Log) { throw 'InvalidArguments: Log must be System, Application or Security' }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Log, $Id, $Hours, $Max) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Log, $Id, $Hours, $Max) -Script {
         param($log, $id, $h, $max)
         $ErrorActionPreference = 'Stop'
         try {

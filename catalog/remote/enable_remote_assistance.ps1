@@ -15,9 +15,9 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [bool]$Unsolicited = $true, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     $want = [int]$Unsolicited
-    $read = Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $read = Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $a = $null; $u = $null
         try { $a = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Remote Assistance' -ErrorAction Stop).fAllowToGetHelp } catch { }
         try { $u = (Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services' -ErrorAction Stop).fAllowUnsolicited } catch { }
@@ -29,7 +29,7 @@ Invoke-Op {
                   changes = @($read.items | ForEach-Object { "$($_['host']): fAllowToGetHelp $($_['allow_to_get_help']) -> 1; fAllowUnsolicited $($_['allow_unsolicited']) -> $want" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($want) -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($want) -Script {
         param($v)
         $ErrorActionPreference = 'Stop'
         $ra = 'HKLM:\SYSTEM\CurrentControlSet\Control\Remote Assistance'

@@ -16,8 +16,8 @@ params:
 param([string[]]$Computers = @(), [string]$Ou, [int]$Top = 10, [string]$SortBy = 'cpu')
 Invoke-Op {
     if ($SortBy -notin @('cpu', 'memory')) { throw "SortBy must be cpu or memory" }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Top, $SortBy) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Top, $SortBy) -Script {
         param($top, $sort)
         $withUser = $true
         try { $procs = @(Get-Process -IncludeUserName -ErrorAction Stop) }

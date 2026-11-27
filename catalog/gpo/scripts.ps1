@@ -12,8 +12,8 @@ source: In-box GroupPolicy (Get-GPO) and read-only SYSVOL file reads (Get-Conten
 #>
 param()
 Invoke-Op {
-    $dcName = Get-HermesDc
-    $pol = Get-HermesSysvolPath -Child Policies
+    $dcName = Get-SysadminDc
+    $pol = Get-SysadminSysvolPath -Child Policies
     $errs = @()
     $rows = @()
     # Only a bare path (optionally quoted) to a script or program is returned; anything else may be an inline command.

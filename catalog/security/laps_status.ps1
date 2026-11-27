@@ -12,8 +12,8 @@ source: In-box registry (LAPS CSP, GPO and local Config keys, legacy CSE)
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Continue'
         # Only configuration values are read; no password or expiry attribute is queried.
         # Precedence: CSP (Intune), then GPO, then the local Config key.

@@ -60,7 +60,7 @@ def test_writes_have_preview_that_changes_nothing():
 def test_columns_are_emitted_by_the_rows():
     for i in BATCH_11D:
         for col in ids()[i].meta["columns"]:
-            if col == "host" and ("Invoke-HermesCatalogFanout" in body(i)):
+            if col == "host" and ("Invoke-SysadminCatalogFanout" in body(i)):
                 continue  # added by the fan-out
             assert re.search(rf"\b{col}\s*=", body(i)), (i, col)
 
@@ -101,8 +101,8 @@ def test_string_params_validated_with_strict_regex():
 def test_user_values_reach_remote_hosts_only_through_argumentlist():
     for i in ("network.dns_resolve", "network.traceroute", "network.smb_open_files", "network.tcp_connections",
               "dhcp.reservations", "dhcp.lease_for_mac", "printers.set_paused", "certs.root_store"):
-        assert "Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @(" in body(i) or \
-               "Invoke-HermesCatalogFanout -Computers $servers -ArgumentList @(" in body(i), i
+        assert "Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @(" in body(i) or \
+               "Invoke-SysadminCatalogFanout -Computers $servers -ArgumentList @(" in body(i), i
 
 
 def test_dhcp_renew_refuses_servers_and_is_high_risk():
@@ -116,7 +116,7 @@ def test_dhcp_renew_refuses_servers_and_is_high_risk():
 def test_clear_server_cache_only_targets_a_domain_controller():
     text = body("dns.clear_server_cache")
     assert "Get-ADDomainController -Filter *" in text and "$match.Count -ne 1" in text
-    assert "Invoke-HermesCatalogFanout -Computers @($dc)" in text
+    assert "Invoke-SysadminCatalogFanout -Computers @($dc)" in text
     assert "Remove-DnsServer" not in text and "ResourceRecord" not in text
 
 
@@ -147,10 +147,10 @@ def test_dc_entries_report_errors_and_caps():
     for i in DC_FANOUT:
         text = body(i)
         if i != "dns.clear_server_cache":
-            assert "Get-ADDomainController -Filter *" in text and "Invoke-HermesCatalogFanout -Computers $dcs" in text, i
+            assert "Get-ADDomainController -Filter *" in text and "Invoke-SysadminCatalogFanout -Computers $dcs" in text, i
     for i in DHCP:
         text = body(i)
-        assert "Get-DhcpServerInDC" in text and "Invoke-HermesCatalogFanout -Computers $servers" in text, i
+        assert "Get-DhcpServerInDC" in text and "Invoke-SysadminCatalogFanout -Computers $servers" in text, i
         assert "NotInstalled: DhcpServer module" in text, i
 
 

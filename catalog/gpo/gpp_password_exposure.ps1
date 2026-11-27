@@ -12,8 +12,8 @@ source: In-box local SYSVOL scan (Select-String match count only)
 #>
 param()
 Invoke-Op {
-    $dcName = Get-HermesDc
-    $pol = Get-HermesSysvolPath -Child Policies
+    $dcName = Get-SysadminDc
+    $pol = Get-SysadminSysvolPath -Child Policies
     $names = @{}
     foreach ($g in @(Get-GPO -All)) { $names["{$($g.Id.ToString().ToUpperInvariant())}"] = $g.DisplayName }
     $errs = @()

@@ -60,8 +60,8 @@ def test_header_columns_are_emitted_by_the_rows():
 def test_every_entry_fans_out_and_uses_51_syntax():
     for i in BATCH:
         text = body(i)
-        assert "Invoke-Op {" in text and "Invoke-HermesCatalogFanout -Computers $targets" in text, i
-        assert "Get-HermesTargets -Computers $Computers -Ou $Ou -Kind" in text, i
+        assert "Invoke-Op {" in text and "Invoke-SysadminCatalogFanout -Computers $targets" in text, i
+        assert "Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind" in text, i
         for bad in ("??", "-Parallel", "Join-String", "-AsHashtable", "Invoke-Expression", "iex ", "Install-Module",
                     "DownloadString", "Invoke-WebRequest"):
             assert bad not in text, (i, bad)
@@ -165,7 +165,7 @@ def test_clear_wu_cache_renames_restarts_and_skips_busy_hosts():
     text = source("maint.clear_wu_cache")
     assert "Rename-Item -LiteralPath $dl -NewName $newName" in text and "Remove-Item" not in text
     assert "} finally {" in text and "Start-Service -Name $s" in text and "$wasRunning" in text
-    assert "HermesSysadmin-WUInstall" in text and "TiWorker" in text and "IsBusy" in text
+    assert "Sysadmin-WUInstall" in text and "TiWorker" in text and "IsBusy" in text
     assert "ReparsePoint" in text and "DataStore" not in body("maint.clear_wu_cache")
     assert "-ArgumentList @($false)" in text and "-ArgumentList @($true)" in text
 

@@ -4,8 +4,8 @@ param(
     [string[]]$Remove = @()
 )
 Invoke-Op {
-    Assert-Hermes (($Add.Count + $Remove.Count) -gt 0) 'Give principals to add and/or remove.'
-    $gpo = Get-HermesGpo $Identity
+    Assert-Sysadmin (($Add.Count + $Remove.Count) -gt 0) 'Give principals to add and/or remove.'
+    $gpo = Get-SysadminGpo $Identity
     $typeOf = {
         param($n)
         $o = Get-ADObject -LDAPFilter "(sAMAccountName=$(ConvertTo-LdapValue $n))" | Select-Object -First 1

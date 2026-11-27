@@ -13,7 +13,7 @@ source: In-box DnsServer (Get-DnsServerZone)
 param()
 Invoke-Op {
     if (-not (Get-Command Get-DnsServerZone -ErrorAction SilentlyContinue)) { throw 'NotInstalled: DnsServer module (RSAT) not present where Hermes runs PowerShell' }
-    $dns = Get-HermesDcTarget
+    $dns = Get-SysadminDcTarget
     $rows = @()
     foreach ($z in @(Get-DnsServerZone @dns | Where-Object { -not $_.IsAutoCreated -and @('Primary', 'Secondary') -contains "$($_.ZoneType)" } | Sort-Object ZoneName)) {
         $upd = "$($z.DynamicUpdate)"
@@ -25,5 +25,5 @@ Invoke-Op {
             risky = ($upd -eq 'NonsecureAndSecure' -or $xfr -eq 'TransferAnyServer')
         }
     }
-    @{ items = @($rows | Select-Object -First 500); errors = @(); summary = @{ total = $rows.Count; truncated = ($rows.Count -gt 500); risky = @($rows | Where-Object { $_.risky }).Count; dns_server = (Get-HermesDc) } }
+    @{ items = @($rows | Select-Object -First 500); errors = @(); summary = @{ total = $rows.Count; truncated = ($rows.Count -gt 500); risky = @($rows | Where-Object { $_.risky }).Count; dns_server = (Get-SysadminDc) } }
 }

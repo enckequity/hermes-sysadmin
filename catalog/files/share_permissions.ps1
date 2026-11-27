@@ -17,7 +17,7 @@ param([string]$Server, [string]$Share)
 Invoke-Op {
     if ($Server -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9.-]{0,252}\z') { throw 'InvalidArguments: Server must be a host name (letters, digits, dots and hyphens)' }
     if ($Share -and $Share -cnotmatch '\A[^\\/:*?"<>|\[\]=;,+\x00-\x1f]{1,80}\z') { throw 'InvalidArguments: Share must be a share name of 1-80 characters without \ / : * ? " < > | [ ] = ; , +' }
-    $fan = Invoke-HermesCatalogFanout -Computers @($Server) -ArgumentList @($Share) -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers @($Server) -ArgumentList @($Share) -Script {
         param($only)
         $ErrorActionPreference = 'Stop'
         $broadSids = @('S-1-1-0', 'S-1-5-7', 'S-1-5-11', 'S-1-5-32-545')

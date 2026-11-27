@@ -15,9 +15,9 @@ pytestmark = pytest.mark.skipif(PWSH is None, reason="pwsh not installed")
 PRELUDE = r"""
 param([string]$User, [string]$Pass)
 $ErrorActionPreference = 'Stop'
-$Global:HermesPreludeRuns = 1 + [int]$Global:HermesPreludeRuns
+$Global:SysadminPreludeRuns = 1 + [int]$Global:SysadminPreludeRuns
 $PreludeLocal = 'dot-sourced into global scope'
-function Global:Get-HermesTestValue { 'from-prelude' }
+function Global:Get-SysadminTestValue { 'from-prelude' }
 """
 
 ECHO = r"""
@@ -29,7 +29,7 @@ ConvertTo-Json -Compress -Depth 5 -InputObject @{
     names = $Names; names_type = $Names.GetType().Name; flag = [bool]$Flag
     changes = $Changes; nested_type = $Changes.inner.GetType().Name; list_in_hash = @($Changes.list).Count
     one = $One; one_count = @($One).Count; empty_count = @($Empty).Count; n = $N
-    prelude = (Get-HermesTestValue); runs = $Global:HermesPreludeRuns; eap = "$ErrorActionPreference"
+    prelude = (Get-SysadminTestValue); runs = $Global:SysadminPreludeRuns; eap = "$ErrorActionPreference"
     global_var = $PreludeLocal; unicode = 'Zoë ✓'
 }
 """
@@ -115,31 +115,31 @@ PROBE = r"""
 param()
 $keys = @($Global:PSDefaultParameterValues.Keys | ForEach-Object { "$_" })
 $out = @{
-    cred_is_null = ($null -eq $Global:HermesCred)
+    cred_is_null = ($null -eq $Global:SysadminCred)
     credential_defaults = @($keys | Where-Object { $_ -like '*:Credential' }).Count
     gp_pin_is_lazy = ($Global:PSDefaultParameterValues['*-GP*:Server'] -is [scriptblock])
     ad_pin_is_lazy = ($Global:PSDefaultParameterValues['*-AD*:Server'] -is [scriptblock])
-    is_dc = $Global:HermesIsDc
+    is_dc = $Global:SysadminIsDc
     user_var = [bool](Get-Variable -Name User -Scope Global -ErrorAction SilentlyContinue)
 }
 # Fake a discovered DC and the AD module, then exercise the helpers both ways.
-$Global:HermesDc = 'dc9.corp.example'
+$Global:SysadminDc = 'dc9.corp.example'
 function Global:Get-ADDomain { [pscustomobject]@{ DNSRoot = 'corp.example' } }
-$out.remote_target = (Get-HermesDcTarget).ComputerName
-$out.remote_sysvol = Get-HermesSysvolPath -Child Policies
-$Global:HermesIsDc = $true
-$out.dc_target_count = (Get-HermesDcTarget).Count
-$out.inline = Invoke-HermesOnDc -ArgumentList @('a', 'b') -Script { param($x, $y) "$x+$y" }
-$out.dc_value = Get-HermesDc
+$out.remote_target = (Get-SysadminDcTarget).ComputerName
+$out.remote_sysvol = Get-SysadminSysvolPath -Child Policies
+$Global:SysadminIsDc = $true
+$out.dc_target_count = (Get-SysadminDcTarget).Count
+$out.inline = Invoke-SysadminOnDc -ArgumentList @('a', 'b') -Script { param($x, $y) "$x+$y" }
+$out.dc_value = Get-SysadminDc
 # Discovery with the lazy AD pin in place: a fake AD module whose Discover set has no -Server.
-$Global:HermesDc = $null
+$Global:SysadminDc = $null
 function Global:Get-ADDomainController {
     [CmdletBinding(DefaultParameterSetName = 'Identity')]
     param([Parameter(ParameterSetName = 'Identity')][string]$Server, [Parameter(ParameterSetName = 'Discover')][switch]$Discover,
           [Parameter(ParameterSetName = 'Discover')][string]$Service)
     if ($Discover) { [pscustomobject]@{ HostName = @("pdc.corp.example") } } else { [pscustomobject]@{ HostName = @("server=$Server") } }
 }
-$out.discovered = Get-HermesDc
+$out.discovered = Get-SysadminDc
 $out.pinned = "$(@((Get-ADDomainController).HostName)[0])"
 $out.disabled_restored = -not $Global:PSDefaultParameterValues.ContainsKey('Disabled')
 ConvertTo-Json -Compress -InputObject $out
@@ -175,10 +175,10 @@ def test_loop_state_is_invisible_to_scripts(transport):
 
 DC_RESET = r"""
 param([string]$Message, [bool]$OnDc)
-$Global:HermesIsDc = $OnDc
-$Global:HermesDc = 'dc1.corp.example'
+$Global:SysadminIsDc = $OnDc
+$Global:SysadminDc = 'dc1.corp.example'
 $r = Invoke-Op { throw $Message }
-ConvertTo-Json -Compress -InputObject @{ cleared = ($null -eq $Global:HermesDc); result = $r }
+ConvertTo-Json -Compress -InputObject @{ cleared = ($null -eq $Global:SysadminDc); result = $r }
 """
 
 

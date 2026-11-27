@@ -1,6 +1,6 @@
 param([Parameter(Mandatory)][string]$ComputerName)
 Invoke-Op {
-    $r = Invoke-HermesOne -Computer $ComputerName -Script {
+    $r = Invoke-SysadminOne -Computer $ComputerName -Script {
         Import-Module WindowsServerBackup -ErrorAction Stop
         $sets = @(Get-WBBackupSet | Sort-Object BackupTime -Descending | Select-Object -First 100)
         [pscustomobject]@{

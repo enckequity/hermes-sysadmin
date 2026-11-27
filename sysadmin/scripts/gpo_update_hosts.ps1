@@ -7,8 +7,8 @@ Invoke-Op {
     $targets = @($Computers)
     if ($Ou) { $targets += @(Get-ADComputer -Filter * -SearchBase $Ou -Properties DNSHostName | ForEach-Object { $_.DNSHostName } | Where-Object { $_ }) }
     $targets = @($targets | Sort-Object -Unique)
-    Assert-Hermes ($targets.Count -gt 0) 'Give computers or an OU that contains computers.'
-    $remote = Get-HermesFanout -Computers $targets -ArgumentList @($Force) -Script {
+    Assert-Sysadmin ($targets.Count -gt 0) 'Give computers or an OU that contains computers.'
+    $remote = Get-SysadminFanout -Computers $targets -ArgumentList @($Force) -Script {
         param($F)
         $gpCmd = 'echo n | gpupdate.exe /target:computer'
         if ($F) { $gpCmd += ' /force' }

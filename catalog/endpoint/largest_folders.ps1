@@ -18,8 +18,8 @@ param([string[]]$Computers = @(), [string]$Ou, [string]$Path = 'C:\', [int]$Dept
 Invoke-Op {
     if ($Path -cnotmatch '\A[A-Za-z]:\\[^:*?<>|"\x00-\x1f]*\z' -or (@($Path -split '[\\/]') -contains '..')) { throw 'InvalidArguments: Path must be an absolute local path such as C:\ or D:\Data, without .. segments, wildcards or stream (:) suffixes' }
     if ($Depth -lt 1 -or $Depth -gt 3) { throw 'InvalidArguments: Depth must be 1 to 3' }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Path, $Depth, $Top) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Path, $Depth, $Top) -Script {
         param($root, $depth, $top)
         $ErrorActionPreference = 'Stop'
         $rootItem = Get-Item -LiteralPath $root -Force

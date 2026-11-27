@@ -15,8 +15,8 @@ params:
 param([string[]]$Computers = @(), [string]$Ou, [string]$Show = 'problems')
 Invoke-Op {
     if (@('problems', 'all') -cnotcontains $Show) { throw 'InvalidArguments: Show must be problems or all' }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($Show) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($Show) -Script {
         param($mode)
         $ErrorActionPreference = 'Stop'
         $now = Get-Date

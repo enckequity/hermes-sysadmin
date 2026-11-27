@@ -15,8 +15,8 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [int]$SessionId, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($SessionId) -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($SessionId) -Script {
         param($id)
         foreach ($line in @(quser 2>$null)) {
             if ("$line" -match '^\s*>?(\S+)\s+(?:(\S+)\s+)?(\d+)\s+\S+') {
@@ -30,7 +30,7 @@ Invoke-Op {
                   changes = @($read.items | ForEach-Object { "$($_['host']): log off session $SessionId ($($_['user']))" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($SessionId) -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($SessionId) -Script {
         param($id)
         $ErrorActionPreference = 'Stop'
         $user = ''

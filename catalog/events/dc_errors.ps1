@@ -16,7 +16,7 @@ params:
 param([int]$Hours = 72, [bool]$IncludeWarnings = $false)
 Invoke-Op {
     $dcs = @(Get-ADDomainController -Filter * | ForEach-Object { $_.HostName } | Where-Object { $_ })
-    $fan = Invoke-HermesCatalogFanout -Computers $dcs -ArgumentList @($Hours, $IncludeWarnings) -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers $dcs -ArgumentList @($Hours, $IncludeWarnings) -Script {
         param($h, $warn)
         $ErrorActionPreference = 'Stop'
         $levels = @(1, 2)

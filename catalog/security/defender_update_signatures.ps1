@@ -13,7 +13,7 @@ source: In-box Defender (Get-MpComputerStatus), MpCmdRun.exe and CIM (Win32_Proc
 #>
 param([string[]]$Computers = @(), [string]$Ou, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     $work = {
         param($apply)
         $ErrorActionPreference = 'Stop'
@@ -33,11 +33,11 @@ Invoke-Op {
         [pscustomobject]@{ result = 'signature update started'; sig_version = $ver; sig_age_days = $age; process_id = [int]$r.ProcessId }
     }
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($false) -Script $work
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($false) -Script $work
         $cur = @{}; foreach ($r in $read.items) { $cur[$r['host']] = @{ sig_version = $r['sig_version']; sig_age_days = $r['sig_age_days'] } }
         return @{ summary = "Start a Defender signature update on $($targets.Count) computer(s)"
                   changes = @($read.items | ForEach-Object { "$($_['host']): $($_['result']) (now $($_['sig_version']), $($_['sig_age_days']) day(s) old)" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($true) -Script $work
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($true) -Script $work
 }

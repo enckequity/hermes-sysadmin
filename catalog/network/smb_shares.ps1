@@ -12,8 +12,8 @@ source: In-box Get-SmbShare and Get-SmbSession
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         $sessions = @(Get-SmbSession -ErrorAction SilentlyContinue).Count
         foreach ($s in @(Get-SmbShare | Where-Object { -not $_.Special } | Select-Object -First 200)) {

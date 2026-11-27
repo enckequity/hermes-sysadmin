@@ -22,7 +22,7 @@ Invoke-Op {
         @{ role = 'Infrastructure master'; holder = "$($dom.InfrastructureMaster)" }
     )
     $holders = @($roles | ForEach-Object { $_.holder } | Where-Object { $_ } | Sort-Object -Unique)
-    $fan = Invoke-HermesCatalogFanout -Computers $holders -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers $holders -Script {
         $ErrorActionPreference = 'Stop'
         $svc = Get-Service -Name NTDS
         [pscustomobject]@{ ntds = "$($svc.Status)" }

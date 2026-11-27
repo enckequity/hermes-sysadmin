@@ -6,10 +6,10 @@ param(
 )
 Invoke-Op {
     $u = Get-ADUser -Identity $Identity -Properties LockedOut
-    Assert-HermesNotProtected $u
+    Assert-SysadminNotProtected $u
     $generated = -not $Password
-    if ($generated) { $Password = New-HermesPassword }
-    Set-ADAccountPassword -Identity $u -Reset -NewPassword (ConvertTo-HermesSecure $Password)
+    if ($generated) { $Password = New-SysadminPassword }
+    Set-ADAccountPassword -Identity $u -Reset -NewPassword (ConvertTo-SysadminSecure $Password)
     # The password is changed: nothing below may throw, or the one-time password would be lost.
     $warnings = @()
     try { Set-ADUser -Identity $u -ChangePasswordAtLogon $MustChange }
@@ -20,6 +20,6 @@ Invoke-Op {
         catch { $warnings += "Could not unlock: $($_.Exception.Message)" }
     }
     $out = @{ identity = $u.SamAccountName; must_change = $MustChange; unlocked = $unlocked; warnings = $warnings; password_source = $(if ($generated) { 'generated' } else { 'provided' }) }
-    if ($generated) { $out.password = $Password }
+    # A generated password is never returned: it would land in model context and transcripts.
     $out
 }

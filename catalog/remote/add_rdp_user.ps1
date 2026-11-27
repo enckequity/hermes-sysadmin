@@ -20,8 +20,8 @@ Invoke-Op {
     foreach ($m in $list) {
         if ($m -notmatch '^[A-Za-z0-9 ._\\@-]+$') { throw "Member '$m' contains characters that are not allowed." }
     }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    $read = Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $read = Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         $names = @()
         try {
@@ -41,7 +41,7 @@ Invoke-Op {
                   changes = @($read.items | ForEach-Object { "$($_['host']): add $($list -join ', ') (current members: $(@($_['members']) -join ', '))" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @(, $list) -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @(, $list) -Script {
         param($names)
         $ErrorActionPreference = 'Stop'
         # Resolve every name first: if any fails, this computer reports the error and nobody is added.

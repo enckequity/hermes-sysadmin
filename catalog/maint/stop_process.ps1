@@ -34,9 +34,9 @@ Invoke-Op {
     if (-not $proc -or $refused -contains $proc.Trim().ToLowerInvariant()) {
         throw "PolicyBlocked: refusing to stop '$Name': it is a Windows core, shell, servicing, security, logging or remoting process."
     }
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($proc) -Script {
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($proc) -Script {
             param($n)
             $os = Get-CimInstance Win32_OperatingSystem
             $why = $null
@@ -60,7 +60,7 @@ Invoke-Op {
                       else { "$($_['host']): stop $($_['found']) $proc process(es) in session(s) $($_['sessions']) using $($_['mb']) MB; unsaved work is lost" } }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($proc) -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($proc) -Script {
         param($n)
         $os = Get-CimInstance Win32_OperatingSystem
         $why = $null

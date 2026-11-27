@@ -12,8 +12,8 @@ source: In-box Storage module (Get-PhysicalDisk, Get-StorageReliabilityCounter)
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         foreach ($d in @(Get-PhysicalDisk -ErrorAction Stop | Select-Object -First 64)) {
             $r = $null
             try { $r = $d | Get-StorageReliabilityCounter -ErrorAction Stop } catch { $r = $null }

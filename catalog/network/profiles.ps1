@@ -12,8 +12,8 @@ source: In-box Get-NetConnectionProfile and Win32_ComputerSystem
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         $joined = [bool](Get-CimInstance Win32_ComputerSystem).PartOfDomain
         foreach ($p in @(Get-NetConnectionProfile | Sort-Object InterfaceAlias | Select-Object -First 50)) {

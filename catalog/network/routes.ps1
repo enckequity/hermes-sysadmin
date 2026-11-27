@@ -12,8 +12,8 @@ source: In-box Get-NetRoute
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Any
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Any
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         $skip = '^(127\.|224\.0\.0\.0/4|255\.255\.255\.255/32|::1/128|ff00::/8|fe80::)'
         $routes = @(Get-NetRoute | Where-Object { "$($_.DestinationPrefix)" -notmatch $skip } | Sort-Object AddressFamily, DestinationPrefix | Select-Object -First 200)

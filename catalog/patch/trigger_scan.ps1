@@ -13,13 +13,13 @@ source: In-box UsoClient.exe
 #>
 param([string[]]$Computers = @(), [string]$Ou, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     if ($Preview) {
         return @{ summary = "Start a Windows Update scan on $($targets.Count) computer(s)"
                  changes = @($targets | ForEach-Object { "${_}: UsoClient StartScan" })
                  current = @{ hosts = @($targets) } }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         $exe = Join-Path $env:windir 'System32\UsoClient.exe'
         if (-not (Test-Path -LiteralPath $exe)) { throw 'UsoClient.exe is not present on this computer.' }

@@ -18,12 +18,12 @@ Invoke-Op {
     if ($Server -and $Server -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9.-]{0,252}\z') { throw 'InvalidArguments: Server must be a host name (letters, digits, dots and hyphens)' }
     $dcs = @(Get-ADDomainController -Filter * | ForEach-Object { "$($_.HostName)" } | Where-Object { $_ })
     $want = $Server
-    if (-not $want) { $want = Get-HermesDc }
+    if (-not $want) { $want = Get-SysadminDc }
     $match = @($dcs | Where-Object { $_ -ieq $want -or ($_ -split '\.')[0] -ieq $want })
     if ($match.Count -ne 1) { throw "InvalidArguments: '$want' is not one of this domain's domain controllers ($($dcs -join ', '))" }
     $dc = $match[0]
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers @($dc) -Script {
+        $read = Invoke-SysadminCatalogFanout -Computers @($dc) -Script {
             $ErrorActionPreference = 'Stop'
             if (-not (Get-Command Get-DnsServerCache -ErrorAction SilentlyContinue)) { throw 'NotInstalled: the DNS Server role (DnsServer module) is not on this DC' }
             $c = Get-DnsServerCache
@@ -36,7 +36,7 @@ Invoke-Op {
                   changes = @($read.items | ForEach-Object { "$($_['host']): clear every cached DNS answer ($($_['cached']), DNS service $($_['service']); zone data is not changed)" }) + @($read.errors | ForEach-Object { "$($_.host): cannot clear ($($_.message))" })
                   current = $cur }
     }
-    $fan = Invoke-HermesCatalogFanout -Computers @($dc) -Script {
+    $fan = Invoke-SysadminCatalogFanout -Computers @($dc) -Script {
         $ErrorActionPreference = 'Stop'
         if (-not (Get-Command Clear-DnsServerCache -ErrorAction SilentlyContinue)) { throw 'NotInstalled: the DNS Server role (DnsServer module) is not on this DC' }
         function Get-CacheCount { try { "$(@(Show-DnsServerCache -ErrorAction Stop | Select-Object -First 100000).Count) cached record(s)" } catch { "unknown ($($_.Exception.Message))" } }

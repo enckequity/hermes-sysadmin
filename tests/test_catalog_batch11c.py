@@ -106,7 +106,7 @@ def test_move_computer_refuses_dcs_and_dc_ou():
     text = body("ad.move_computer")
     assert COMPUTER_RE in text
     assert r"-cnotmatch '\A(OU|CN)=[A-Za-z0-9 ._&()\\=,-]{1,1000}\z'" in text
-    assert "Assert-HermesNotProtected $c" in text and "-band 8192" in text and "-band 67108864" in text
+    assert "Assert-SysadminNotProtected $c" in text and "-band 8192" in text and "-band 67108864" in text
     assert "DomainControllersContainer" in text and "PolicyBlocked" in text
     assert "(sAMAccountName=$Name`$)" in text
 
@@ -117,7 +117,7 @@ def test_disable_stale_computers_is_bounded_and_rechecks_staleness():
     assert days.minimum == 30 and days.default == 90
     text = body("ad.disable_stale_computers")
     assert COMPUTER_RE in text and "-gt 100" in text
-    assert "Assert-HermesNotProtected $c" in text and "-band 8192" in text and "-band 67108864" in text
+    assert "Assert-SysadminNotProtected $c" in text and "-band 8192" in text and "-band 67108864" in text
     assert "MSClusterVirtualServer/*" in text and "already disabled" in text
     assert "$c.LastLogonDate -ge $cut" in text and "$c.PasswordLastSet -ge $cut" in text and "$c.WhenCreated -ge $cut" in text
     assert "Remove-AD" not in text and "Set-ADComputer" not in text  # disable only, never delete or stamp
@@ -134,7 +134,7 @@ def test_identity_params_are_validated_and_ldap_escaped():
 
 def test_dc_local_state_fans_out_to_every_dc():
     text = body("ad.no_client_site")
-    assert "Get-ADDomainController -Filter *" in text and "Invoke-HermesCatalogFanout -Computers $dcs -ArgumentList @($MaxLines)" in text
+    assert "Get-ADDomainController -Filter *" in text and "Invoke-SysadminCatalogFanout -Computers $dcs -ArgumentList @($MaxLines)" in text
     assert "Get-Content -LiteralPath $f -Tail $max" in text and "-ComputerName" not in text
     lines = next(p for p in ids()["ad.no_client_site"].params if p.name == "MaxLines")
     assert lines.maximum == 200000

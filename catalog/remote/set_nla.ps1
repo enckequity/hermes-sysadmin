@@ -15,9 +15,9 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [bool]$Required = $true, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     $want = [int]$Required
-    $read = Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $read = Invoke-SysadminCatalogFanout -Computers $targets -Script {
         [pscustomobject]@{ before = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp').UserAuthentication }
     }
     if ($Preview) {
@@ -26,7 +26,7 @@ Invoke-Op {
                   changes = @($read.items | ForEach-Object { "$($_['host']): UserAuthentication $($_['before']) -> $want" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($want) -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($want) -Script {
         param($v)
         $ErrorActionPreference = 'Stop'
         $k = 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp'

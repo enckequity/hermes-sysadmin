@@ -13,9 +13,9 @@ source: In-box Restart-Service Spooler
 #>
 param([string[]]$Computers = @(), [string]$Ou, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -Script {
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -Script {
             $ErrorActionPreference = 'Stop'
             $n = 0
             foreach ($p in @(Get-Printer)) { $n += @(Get-PrintJob -PrinterName $p.Name).Count }
@@ -26,7 +26,7 @@ Invoke-Op {
                   changes = @($read.items | ForEach-Object { "$($_['host']): restart Spooler ($($_['queued_jobs']) queued job(s), now $($_['status']))" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         $n = 0
         foreach ($p in @(Get-Printer)) { $n += @(Get-PrintJob -PrinterName $p.Name).Count }

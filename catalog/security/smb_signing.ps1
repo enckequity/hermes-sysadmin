@@ -12,8 +12,8 @@ source: In-box SmbShare (Get-SmbServerConfiguration, Get-SmbClientConfiguration)
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         $srv = Get-SmbServerConfiguration
         $cli = Get-SmbClientConfiguration

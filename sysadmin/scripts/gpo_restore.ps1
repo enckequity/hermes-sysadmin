@@ -4,15 +4,15 @@ param(
     [switch]$Preview
 )
 Invoke-Op {
-    $gpo = Get-HermesGpo $Identity
+    $gpo = Get-SysadminGpo $Identity
     $id = $BackupId.Trim('{}')
-    Assert-Hermes ($id -match '^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$') 'backup_id must be a backup GUID (see gpo_backups).'
-    $dc = Get-HermesDc
+    Assert-Sysadmin ($id -match '^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$') 'backup_id must be a backup GUID (see gpo_backups).'
+    $dc = Get-SysadminDc
     # The backup folder is on the DC; read the backup's metadata there.
-    $info = Invoke-HermesOnDc -ArgumentList @($id) -Script {
+    $info = Invoke-SysadminOnDc -ArgumentList @($id) -Script {
         param($Bid)
         $ErrorActionPreference = 'Stop'
-        $root = Join-Path $env:ProgramData 'HermesSysadmin\GpoBackups'
+        $root = Join-Path $env:ProgramData 'Sysadmin\GpoBackups'
         $file = Join-Path (Join-Path $root ('{' + $Bid + '}')) 'bkupInfo.xml'
         if (-not (Test-Path -LiteralPath $file)) { return [pscustomobject]@{ found = $false; root = $root } }
         [xml]$x = Get-Content -LiteralPath $file -Raw
@@ -27,8 +27,8 @@ Invoke-Op {
             comment = (& $text $x.BackupInst.Comment)
         }
     }
-    Assert-Hermes ([bool]$info.found) "No backup $id under $($info.root) on $dc."
-    Assert-Hermes ("$($info.gpo_id)" -eq $gpo.Id.ToString()) 'That backup belongs to a different GPO.'
+    Assert-Sysadmin ([bool]$info.found) "No backup $id under $($info.root) on $dc."
+    Assert-Sysadmin ("$($info.gpo_id)" -eq $gpo.Id.ToString()) 'That backup belongs to a different GPO.'
     $taken = "$($info.time)"
     if ($Preview) {
         return @{
@@ -37,11 +37,11 @@ Invoke-Op {
             current = @{ modified = (Iso $gpo.ModificationTime); backup_comment = "$($info.comment)" }
         }
     }
-    $r = Invoke-HermesOnDc -ArgumentList @($gpo.Id.ToString(), $id, $dc) -Script {
+    $r = Invoke-SysadminOnDc -ArgumentList @($gpo.Id.ToString(), $id, $dc) -Script {
         param($Gid, $Bid, $Dc)
         $ErrorActionPreference = 'Stop'
         Import-Module GroupPolicy
-        $root = Join-Path $env:ProgramData 'HermesSysadmin\GpoBackups'
+        $root = Join-Path $env:ProgramData 'Sysadmin\GpoBackups'
         $safety = Backup-GPO -Guid $Gid -Path $root -Comment 'hermes-sysadmin: automatic backup before restore' -Server $Dc
         Restore-GPO -BackupId $Bid -Path $root -Server $Dc | Out-Null
         [pscustomobject]@{ safety = $safety.Id.ToString() }

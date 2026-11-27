@@ -17,11 +17,11 @@ Invoke-Op {
         Title = $Title; Department = $Department; Office = $Office; OfficePhone = $Phone; Description = $Description
     }
     $u = Get-ADUser -Identity $Identity
-    Assert-HermesNotProtected $u
+    Assert-SysadminNotProtected $u
     $splat = @{ Identity = $Identity }
     foreach ($k in $map.Keys) { if ($map[$k]) { $splat[$k] = $map[$k] } }
     if ($Manager) { $splat.Manager = (Get-ADUser -Identity $Manager).DistinguishedName }
-    Assert-Hermes ($splat.Count -gt 1) 'Give at least one attribute to change.'
+    Assert-Sysadmin ($splat.Count -gt 1) 'Give at least one attribute to change.'
     Set-ADUser @splat
     @{ identity = $Identity; changed = @($splat.Keys | Where-Object { $_ -ne 'Identity' } | Sort-Object) }
 }

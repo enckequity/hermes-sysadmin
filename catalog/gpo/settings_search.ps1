@@ -25,7 +25,7 @@ Invoke-Op {
     # A script/program command is searchable only when it is a bare path (no switches, no shell syntax).
     $pathLike = '\A"?[^"&|<>^%;]+\.(?i:bat|cmd|ps1|vbs|js|wsf|exe|kix)"?\z'
     $cmp = [System.StringComparison]::OrdinalIgnoreCase
-    $dcName = Get-HermesDc
+    $dcName = Get-SysadminDc
     $all = @(Get-GPO -All | Sort-Object DisplayName)
     $gpos = @($all | Select-Object -First $MaxGpos)
     $errs = @()

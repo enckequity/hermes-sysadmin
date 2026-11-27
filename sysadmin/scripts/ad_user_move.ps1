@@ -4,7 +4,7 @@ param(
 )
 Invoke-Op {
     $u = Get-ADUser -Identity $Identity
-    Assert-HermesNotProtected $u
+    Assert-SysadminNotProtected $u
     $from = Get-ParentDn $u.DistinguishedName
     Move-ADObject -Identity $u.DistinguishedName -TargetPath $TargetOu
     @{ identity = $u.SamAccountName; from = $from; to = $TargetOu }

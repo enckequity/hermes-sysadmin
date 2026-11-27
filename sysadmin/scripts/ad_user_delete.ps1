@@ -4,7 +4,7 @@ param(
 )
 Invoke-Op {
     $u = Get-ADUser -Identity $Identity -Properties MemberOf, Enabled, LastLogonDate
-    Assert-HermesNotProtected $u
+    Assert-SysadminNotProtected $u
     $recycle = @(Get-ADOptionalFeature -Filter "Name -eq 'Recycle Bin Feature'" | Where-Object { $_.EnabledScopes.Count -gt 0 }).Count -gt 0
     if ($Preview) {
         $note = if ($recycle) { 'AD Recycle Bin is enabled: the account can be restored with ad_recycle_bin_restore.' } else { 'AD Recycle Bin is NOT enabled: this cannot be undone without an authoritative restore.' }

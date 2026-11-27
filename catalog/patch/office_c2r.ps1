@@ -12,8 +12,8 @@ source: In-box registry (HKLM Office\ClickToRun\Configuration and Policies offic
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         $channels = @{
             '492350f6-3a01-4f97-b9c0-c7c6ddf67d60' = 'Current Channel'

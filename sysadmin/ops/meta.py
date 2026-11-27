@@ -34,7 +34,7 @@ register(Op(
     name="ad_powershell", toolset=TOOLSET, tier="H", destructive=True, script="",
     description=(
         "LAST RESORT: run arbitrary PowerShell on the jump-host domain controller (ActiveDirectory and GroupPolicy "
-        "modules loaded; Get-HermesFanout available). Prefer a typed tool whenever one exists. Every call needs "
+        "modules loaded; Get-SysadminFanout available). Prefer a typed tool whenever one exists. Every call needs "
         "approval and is audited. Return a hashtable; it is serialised as JSON."
     ),
     params=(

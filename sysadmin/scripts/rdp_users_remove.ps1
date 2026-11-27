@@ -19,7 +19,7 @@ Invoke-Op {
             $warning = "Change applied but the membership read-back failed: $($_.Exception.Message)"
         }
     } else {
-        $r = Invoke-HermesOne -Computer $ComputerName -ArgumentList @(, $qualified) -Script {
+        $r = Invoke-SysadminOne -Computer $ComputerName -ArgumentList @(, $qualified) -Script {
             param($M)
             foreach ($x in $M) {
                 try { Remove-LocalGroupMember -SID 'S-1-5-32-555' -Member $x -ErrorAction Stop }

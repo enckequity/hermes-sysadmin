@@ -13,7 +13,7 @@ source: In-box SmbShare (Get-SmbServerConfiguration, Get-SmbSession, Set-SmbServ
 #>
 param([string[]]$Computers = @(), [string]$Ou, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     $work = {
         param($apply)
         $ErrorActionPreference = 'Stop'
@@ -48,11 +48,11 @@ Invoke-Op {
         [pscustomobject]@{ before = $before; after = $after; smb1_sessions = $s1.Count; smb1_audit = $audit; smb1_audit_events = $ev.Count; result = $result }
     }
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($false) -Script $work
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($false) -Script $work
         $cur = @{}; foreach ($r in $read.items) { $cur[$r['host']] = @{ smb1_server = $r['before']; smb1_sessions = $r['smb1_sessions']; smb1_audit = $r['smb1_audit']; smb1_audit_events = $r['smb1_audit_events'] } }
         return @{ summary = "Turn off the SMB1 server protocol on $($targets.Count) computer(s)"
                   changes = @($read.items | ForEach-Object { "$($_['host']): $($_['result'])" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($true) -Script $work
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($true) -Script $work
 }

@@ -57,7 +57,7 @@ def test_header_columns_are_emitted_by_the_rows():
     for i in BATCH_11E:
         text = body(i)
         for col in ids()[i].meta["columns"]:
-            if col == "host" and (ids()[i].meta["target"] == "endpoint" or "Invoke-HermesCatalogFanout" in text):
+            if col == "host" and (ids()[i].meta["target"] == "endpoint" or "Invoke-SysadminCatalogFanout" in text):
                 continue  # added by the fan-out
             assert re.search(rf"(\b|'){col}('\]|\s*=)", text), (i, col)
 
@@ -78,7 +78,7 @@ def test_event_readers_treat_no_events_as_empty_and_are_bounded():
         assert "-ComputerName" not in text, i
     for i in DC_EVENT_FANOUT:
         text = body(i)
-        assert "Get-ADDomainController -Filter *" in text and "Invoke-HermesCatalogFanout -Computers $dcs" in text, i
+        assert "Get-ADDomainController -Filter *" in text and "Invoke-SysadminCatalogFanout -Computers $dcs" in text, i
         assert "capped_dcs" in text and "truncated" in text and "Select-Object -First 500" in text, i
 
 
@@ -95,7 +95,7 @@ def test_event_entries_never_return_script_or_task_content():
 def test_gpo_scripts_never_show_parameters():
     text = body("gpo.scripts")
     assert "has_parameters = (" in text and "params = $" not in text and "parameters = $" not in text
-    assert "Get-HermesSysvolPath -Child Policies" in text
+    assert "Get-SysadminSysvolPath -Child Policies" in text
     assert "-notmatch '\\.\\.'" in text  # no .. in the existence check path
 
 
@@ -121,7 +121,7 @@ def test_gpo_dc_reads_cap_rows():
 def test_file_entries_validate_inputs_and_run_on_the_server():
     for i in FILES:
         text = body(i)
-        assert SERVER_RE in text and "Invoke-HermesCatalogFanout -Computers @($Server)" in text, i
+        assert SERVER_RE in text and "Invoke-SysadminCatalogFanout -Computers @($Server)" in text, i
         assert "truncated" in text and "Select-Object -First 500" in text, i
     for i in WALKERS:
         text = body(i)

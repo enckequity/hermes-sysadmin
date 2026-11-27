@@ -88,10 +88,10 @@ def _gate(op: Any, raw_args: dict | None, display: str, tool_name: str, ctx: dic
             lines.append("Arguments:\n" + format_preview({"details": redact(clean)}, limit=None))
         if op.name == "ad_powershell" and service.settings.transport == "local":
             lines.append(f"⚠ {local_powershell_note(service.settings)}")
-        # Only the WinRM transport holds a service credential; on the local transport HermesCred is $null.
+        # Only the WinRM transport holds a service credential; on the local transport SysadminCred is $null.
         if (op.name == "ad_powershell" and service.settings.transport == "winrm"
                 and "hermescred" in str(clean.get("script", "")).lower()):
-            lines.append("⚠ This script references the service credential ($Global:HermesCred).")
+            lines.append("⚠ This script references the service credential ($Global:SysadminCred).")
         rule_key = (
             f"hermes-sysadmin:{op.name}"
             if decision.tier == "W"

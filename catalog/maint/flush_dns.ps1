@@ -13,9 +13,9 @@ source: In-box Clear-DnsClientCache
 #>
 param([string[]]$Computers = @(), [string]$Ou, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -Script {
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -Script {
             [pscustomobject]@{ before = @(Get-DnsClientCache -ErrorAction SilentlyContinue).Count }
         }
         $cur = @{}; foreach ($r in $read.items) { $cur[$r['host']] = $r['before'] }
@@ -23,7 +23,7 @@ Invoke-Op {
                   changes = @($read.items | ForEach-Object { "$($_['host']): clear $($_['before']) cached DNS entries" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         $before = @(Get-DnsClientCache -ErrorAction SilentlyContinue).Count
         Clear-DnsClientCache

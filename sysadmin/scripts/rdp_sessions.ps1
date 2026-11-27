@@ -5,9 +5,9 @@ param(
     [string]$ServerSearchBase
 )
 Invoke-Op {
-    $targets = @(Get-HermesTargets -Computers $Hosts -Ou $Ou -SearchBase $ServerSearchBase)
-    Assert-Hermes ($targets.Count -gt 0) 'No target computers found.'
-    $remote = Get-HermesFanout -Computers $targets -Script {
+    $targets = @(Get-SysadminTargets -Computers $Hosts -Ou $Ou -SearchBase $ServerSearchBase)
+    Assert-Sysadmin ($targets.Count -gt 0) 'No target computers found.'
+    $remote = Get-SysadminFanout -Computers $targets -Script {
         [pscustomobject]@{ lines = @(& quser.exe 2>&1 | ForEach-Object { "$_" }) }
     }
     @{

@@ -42,7 +42,7 @@ def test_batch_present_with_tiers_targets_and_categories():
         assert op.meta["module"].startswith("inbox:"), i
         assert op.preview == (i in WRITES) and op.meta["preview"] == ("plan" if i in WRITES else "none"), i
         assert not op.destructive, i
-        assert "Invoke-Op {" in source(i) and "Invoke-HermesCatalogFanout" in source(i), i
+        assert "Invoke-Op {" in source(i) and "Invoke-SysadminCatalogFanout" in source(i), i
 
 
 def test_header_columns_are_emitted_by_the_rows():
@@ -54,7 +54,7 @@ def test_header_columns_are_emitted_by_the_rows():
 
 
 def test_no_unsafe_constructs_or_ps7_syntax():
-    banned = ("Invoke-Expression", "iex ", "Install-Module", "DownloadString", "Invoke-WebRequest", "Use-HermesModule",
+    banned = ("Invoke-Expression", "iex ", "Install-Module", "DownloadString", "Invoke-WebRequest", "Use-SysadminModule",
               "Set-MpPreference", "Add-MpPreference", "Remove-MpPreference", "ConvertFrom-SecureString", "-Parallel",
               "Join-String", "-AsHashtable", " ?? ", "&&", "||")
     for i in BATCH:

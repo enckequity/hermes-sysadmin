@@ -1,6 +1,6 @@
 param([Parameter(Mandatory)][string]$ComputerName)
 Invoke-Op {
-    $r = Invoke-HermesOne -Computer $ComputerName -Script {
+    $r = Invoke-SysadminOne -Computer $ComputerName -Script {
         Import-Module WindowsServerBackup -ErrorAction Stop
         $j = Get-WBJob -ErrorAction SilentlyContinue
         $current = $null

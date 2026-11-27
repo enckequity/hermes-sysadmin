@@ -59,7 +59,7 @@ def test_header_columns_are_emitted_by_the_rows():
 def test_file_entries_run_in_box_on_the_server_with_validated_inputs():
     for i in FILES:
         text = source(i)
-        assert "Invoke-HermesCatalogFanout -Computers @($Server)" in text and "Use-HermesModule" not in text, i
+        assert "Invoke-SysadminCatalogFanout -Computers @($Server)" in text and "Use-SysadminModule" not in text, i
         assert r"-cnotmatch '\A[A-Za-z0-9][A-Za-z0-9.-]{0,252}\z'" in text and r"\A[A-Za-z]:\\[^:*?<>|" in text and "'..'" in text, i
         assert "Get-Acl -LiteralPath" in text and "truncated" in text and "Select-Object -First 500" in text, i
         assert ids()[i].meta["module"].startswith("inbox:"), i
@@ -76,7 +76,7 @@ def test_file_entries_run_in_box_on_the_server_with_validated_inputs():
 def test_event_dc_entries_fan_out_to_every_dc_without_computername():
     for i in ("events.failed_logons", "events.lockouts"):
         text = source(i)
-        assert "Get-ADDomainController -Filter *" in text and "Invoke-HermesCatalogFanout -Computers $dcs" in text, i
+        assert "Get-ADDomainController -Filter *" in text and "Invoke-SysadminCatalogFanout -Computers $dcs" in text, i
         assert "FilterHashtable" in text and "-ComputerName" not in text and "PDC" not in text.split("#>", 1)[1], i
     assert "$seen" in source("events.lockouts")
 

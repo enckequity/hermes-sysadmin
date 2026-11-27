@@ -12,8 +12,8 @@ source: In-box CIM (root\cimv2\power Win32_PowerPlan and Win32_PowerSettingDataI
 #>
 param([string[]]$Computers = @(), [string]$Ou)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $row = [ordered]@{ plan = ''; sleep_ac_min = $null; sleep_dc_min = $null; hibernate_ac_min = $null; hibernate_dc_min = $null
                            display_ac_min = $null; display_dc_min = $null; hibernate_enabled = $null }
         $pw = Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' -ErrorAction SilentlyContinue

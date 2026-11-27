@@ -6,8 +6,8 @@ param(
 Invoke-Op {
     $g = Get-ADGroup -Identity $Group -Properties member
     # Resolve once, check the resolved objects, then change exactly those objects (by DN).
-    $resolved = @(foreach ($m in $Members) { Resolve-HermesMember $m })
-    foreach ($r in $resolved) { Assert-HermesNotProtected $r -AsMember }
+    $resolved = @(foreach ($m in $Members) { Resolve-SysadminMember $m })
+    foreach ($r in $resolved) { Assert-SysadminNotProtected $r -AsMember }
     $dns = @($resolved | ForEach-Object { $_.DistinguishedName })
     if ($Preview) {
         return @{

@@ -12,11 +12,11 @@ source: In-box DnsServer (Get-DnsServerZone, Get-DnsServerZoneAging)
 #>
 param()
 Invoke-Op {
-    $dcName = Get-HermesDc
+    $dcName = Get-SysadminDc
     if (-not (Get-Command Get-DnsServerZone -ErrorAction SilentlyContinue)) { throw 'NotInstalled: DnsServer module (RSAT) not present where Hermes runs PowerShell' }
     $errs = @()
     $rows = @()
-    $dns = Get-HermesDcTarget
+    $dns = Get-SysadminDcTarget
     foreach ($z in @(Get-DnsServerZone @dns | Sort-Object ZoneName)) {
         $aging = $null
         $refresh = $null

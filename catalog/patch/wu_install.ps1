@@ -2,7 +2,7 @@
 id: patch.wu_install
 title: Install security and critical updates
 category: Patching
-description: Starts a one-shot SYSTEM scheduled task on each computer that downloads and installs security and/or critical updates with the Windows Update Agent. The preview lists the updates found. Progress is logged to C:\Windows\Logs\HermesSysadmin\WUInstall.log on each computer. A run is skipped on computers where an install is already running.
+description: Starts a one-shot SYSTEM scheduled task on each computer that downloads and installs security and/or critical updates with the Windows Update Agent. The preview lists the updates found. Progress is logged to C:\Windows\Logs\Sysadmin\WUInstall.log on each computer. A run is skipped on computers where an install is already running.
 module: inbox:ScheduledTasks
 target: endpoint
 tier: H
@@ -16,7 +16,7 @@ params:
 #>
 param([string[]]$Computers = @(), [string]$Ou, [string]$Category = 'both', [bool]$AutoReboot = $false, [switch]$Preview)
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     if ($Category -notin @('security', 'critical', 'both')) { throw "Category must be security, critical or both." }
 
     # Every piece below is a constant chosen by if; no caller text is ever placed in the task command.
@@ -26,7 +26,7 @@ Invoke-Op {
 
     $bodyTemplate = @'
 $ErrorActionPreference = 'Stop'
-$dir = Join-Path $env:windir 'Logs\HermesSysadmin'
+$dir = Join-Path $env:windir 'Logs\Sysadmin'
 $log = Join-Path $dir 'WUInstall.log'
 $safe = $false
 function Write-Log($m) { if ($safe) { Add-Content -LiteralPath $log -Value ('{0} {1}' -f (Get-Date).ToString('o'), $m) } }
@@ -76,7 +76,7 @@ try {
 } catch {
     Write-Log ('error ' + $_.Exception.Message)
 }
-try { Unregister-ScheduledTask -TaskName 'HermesSysadmin-WUInstall' -Confirm:$false } catch { Write-Log ('cleanup failed ' + $_.Exception.Message) }
+try { Unregister-ScheduledTask -TaskName 'Sysadmin-WUInstall' -Confirm:$false } catch { Write-Log ('cleanup failed ' + $_.Exception.Message) }
 '@
     $rebootYes = 'if ($res.RebootRequired) { Write-Log ''restart in 300 seconds''; & shutdown.exe /r /t 300 }'
     $rebootNo = 'Write-Log ''no automatic restart requested'''
@@ -86,7 +86,7 @@ try { Unregister-ScheduledTask -TaskName 'HermesSysadmin-WUInstall' -Confirm:$fa
     $b64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($body))
 
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($guidList) -Script {
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($guidList) -Script {
             param($guids)
             $ErrorActionPreference = 'Stop'
             $want = @($guids -split ',')
@@ -117,11 +117,11 @@ try { Unregister-ScheduledTask -TaskName 'HermesSysadmin-WUInstall' -Confirm:$fa
                   current = $cur }
     }
 
-    Invoke-HermesCatalogFanout -Computers $targets -ArgumentList @($b64) -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -ArgumentList @($b64) -Script {
         param($encoded)
         $ErrorActionPreference = 'Stop'
-        $name = 'HermesSysadmin-WUInstall'
-        $log = Join-Path $env:windir 'Logs\HermesSysadmin\WUInstall.log'
+        $name = 'Sysadmin-WUInstall'
+        $log = Join-Path $env:windir 'Logs\Sysadmin\WUInstall.log'
         $existing = Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
         if ($existing) {
             if ("$($existing.State)" -eq 'Running') {

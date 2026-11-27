@@ -16,9 +16,9 @@ param([string[]]$Computers = @(), [string]$Ou, [switch]$Preview)
 # quser prints a session name (console, rdp-tcp#N) only for connected sessions; disconnected rows omit it.
 # Matching on that column avoids the localized state word (Active/Aktiv/Actif).
 Invoke-Op {
-    $targets = Get-HermesTargets -Computers $Computers -Ou $Ou -Kind Workstation
+    $targets = Get-SysadminTargets -Computers $Computers -Ou $Ou -Kind Workstation
     if ($Preview) {
-        $read = Invoke-HermesCatalogFanout -Computers $targets -Script {
+        $read = Invoke-SysadminCatalogFanout -Computers $targets -Script {
             foreach ($line in @(quser 2>$null)) {
                 if ("$line" -match '^\s*>?(\S+)\s+([^\s\d]\S*)\s+(\d+)\s+\S+') { [pscustomobject]@{ user = $Matches[1]; session_id = [int]$Matches[3] } }
             }
@@ -28,7 +28,7 @@ Invoke-Op {
                   changes = @($read.items | ForEach-Object { "$($_['host']): disconnect session $($_['session_id']) ($($_['user']))" }) + @($read.errors | ForEach-Object { "$($_.host): unreachable ($($_.message))" })
                   current = $cur }
     }
-    Invoke-HermesCatalogFanout -Computers $targets -Script {
+    Invoke-SysadminCatalogFanout -Computers $targets -Script {
         $ErrorActionPreference = 'Stop'
         $rows = & { $ErrorActionPreference = 'Continue'; & quser.exe 2>$null }
         foreach ($line in @($rows)) {

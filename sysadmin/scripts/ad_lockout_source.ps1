@@ -13,7 +13,7 @@ Invoke-Op {
             @{ dc = $dc; count = $null; last = $null; error = "$($_.Exception.Message)" }
         }
     })
-    $remote = Get-HermesFanout -Computers @($pdc) -ArgumentList @($u.SamAccountName, $Hours) -Script {
+    $remote = Get-SysadminFanout -Computers @($pdc) -ArgumentList @($u.SamAccountName, $Hours) -Script {
         param($Sam, $H)
         $start = (Get-Date).AddHours(-$H)
         Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4740; StartTime = $start } -ErrorAction SilentlyContinue |

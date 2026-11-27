@@ -107,7 +107,7 @@ def test_native_commands_in_remote_writes_are_wrapped_and_use_exit_codes():
         src = _remote_src(name)
         assert f"& {{ $ErrorActionPreference = 'Continue'; {call} | Out-Null; [int]$LASTEXITCODE }}" in src, name
         assert "$code -eq 0" in src, name
-        assert "quser 2>$null" not in src.split("Invoke-HermesCatalogFanout", 2)[-1] or name == "lock_workstation"
+        assert "quser 2>$null" not in src.split("Invoke-SysadminCatalogFanout", 2)[-1] or name == "lock_workstation"
     for name in ("lock_workstation", "logoff_session"):
         assert "& { $ErrorActionPreference = 'Continue'; & quser.exe 2>$null }" in _remote_src(name)
 

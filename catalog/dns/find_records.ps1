@@ -18,8 +18,8 @@ Invoke-Op {
         throw 'InvalidArguments: Name must be a DNS name (labels of letters, digits, hyphens and underscores separated by dots)'
     }
     if (-not (Get-Command Get-DnsServerResourceRecord -ErrorAction SilentlyContinue)) { throw 'NotInstalled: DnsServer module (RSAT) not present where Hermes runs PowerShell' }
-    $dcName = Get-HermesDc
-    $dns = Get-HermesDcTarget
+    $dcName = Get-SysadminDc
+    $dns = Get-SysadminDcTarget
     $fqdn = $Name.TrimEnd('.').ToLowerInvariant()
     $single = ($fqdn.IndexOf('.') -lt 0)
     $errs = @()

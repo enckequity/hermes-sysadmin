@@ -12,8 +12,8 @@ source: In-box local SYSVOL file listing (Get-ChildItem, Get-Acl)
 #>
 param()
 Invoke-Op {
-    $dcName = Get-HermesDc
-    $root = Get-HermesSysvolPath -Child scripts
+    $dcName = Get-SysadminDc
+    $root = Get-SysadminSysvolPath -Child scripts
     $files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force -ErrorAction SilentlyContinue | Select-Object -First 501)
     $errs = @()
     $rows = @(foreach ($f in @($files | Select-Object -First 500)) {
